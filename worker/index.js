@@ -55,7 +55,8 @@ export async function vapid(endpoint, keys, now) {
 }
 
 export async function run(env, now) {
-  const gh = (path, o = {}) => fetch(`https://api.github.com/repos/${env.DATA_REPO}/contents/${path}`, { ...o, headers: { Authorization: `Bearer ${env.GAME_KEY}`, Accept: 'application/vnd.github+json', 'User-Agent': 'tasker-timer' } });
+  const token = env.GAME_KEY.match(/(?:github_pat_|gh[a-z]_)\w+/)?.[0] ?? env.GAME_KEY.trim(); // an invite link works too
+  const gh = (path, o = {}) => fetch(`https://api.github.com/repos/${env.DATA_REPO}/contents/${path}`, { ...o, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'tasker-timer' } });
   const load = async path => {
     const r = await gh(path);
     if (r.status === 404) return { data: null };
