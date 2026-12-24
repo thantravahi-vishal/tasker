@@ -130,7 +130,7 @@ legend{padding:0;margin-bottom:8px}
  .demo{grid-column:1/-1}#sky{height:100%;min-height:480px}main{width:100%;max-width:none;overflow:auto;height:100%;margin:0;border-radius:0;padding:32px 40px 130px}
  nav{left:calc(50% + 14px)}#toast{left:50%}#start .panel{border-radius:32px;margin-bottom:24px}#startSky{height:100%}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 
 .on{transition:opacity .9s}.on.off{opacity:0}.dot{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{to{opacity:.8}}.dot.off{animation:none}
 
@@ -141,7 +141,7 @@ legend{padding:0;margin-bottom:8px}
 :root{color-scheme:dark;--bg:#0c1c2c;--ink:#f7f1e6;--soft:#a9bac6;--line:#24394c;--card:#15293b;--tint:#182f43;--tint2:#21405a;--dark:#0a1826;--act:#f7f1e6;--acti:#0c1c2c;--ok:#c9713f;--link:#ffb58a;--good:#ffb58a;--bad:#ff9a8a;--edge:#40586c;--field:#0f2233;--seg:#ffffff24;--nav:#1b3349;--pa:#f7e4c6;--pai:#0c1c2c;--pb:#ffb58a;--pbi:#0c1c2c;--b:#c9713f;--rt:#2a4054;--ra:#ffb58a;--head:"Marcellus";--say:400}
 :root :is(h1,h2,h3,.num){font-weight:400}:root h2{font-size:26px}:root h3{font-size:20px}:root .say{font-size:21px}:root .plate h1{font-size:40px}
 :root .pick input:checked+span{background:#f7f1e6;color:#0c1c2c;border-color:#f7f1e6}:root .hud{color:#f7f1e6}:root .meter{background:#ffffff30}:root #toast{background:#f7f1e6;color:#0c1c2c}:root #toast button{color:#8a4218}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *{animation:none!important;transition:none!important}
 /* tops of the three screens */
 #sky{height:470px;background:linear-gradient(#0a1a30,#1c4a60)}#sky[data-tab=rewards]{height:350px}#sky[data-tab=log]{height:390px}
 #alt{position:absolute;inset:0;color:#f7f1e6}#alt>svg{position:absolute;inset:0 0 34px;width:100%;height:calc(100% - 34px)}
@@ -157,7 +157,7 @@ legend{padding:0;margin-bottom:8px}
 main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwards}main.in>:nth-child(2){animation-delay:.06s}main.in>:nth-child(3){animation-delay:.12s}main.in>:nth-child(4){animation-delay:.18s}main.in>:nth-child(n+5){animation-delay:.24s}@keyframes rise{from{transform:translateY(26px);opacity:0}}
 /* cards */
 .card{border:1px solid var(--line);box-shadow:none}.card.over{border-color:#ff9a8a80}.btn.wide,.txt.wide{display:block;width:100%}.btn.bad{background:var(--bad);color:#0c1c2c}
-.cost{display:flex;gap:12px;align-items:center;margin-top:12px;color:var(--bad);font-weight:600;line-height:1.35}.cost .num{font-size:32px}
+.cost{display:flex;gap:12px;align-items:center;margin-top:12px;color:var(--bad);font-weight:600;line-height:1.35}.cost .num{font-size:32px;flex:none;white-space:nowrap}
 .rule .num.late,.hist .num.late{color:var(--bad)}
 .cond input:checked{animation:pop .4s cubic-bezier(.3,1.8,.5,1)}@keyframes pop{from{transform:scale(.5)}}
 .gauge{position:relative;width:184px;height:184px;margin:14px auto;display:grid;place-items:center}.gauge svg{position:absolute;inset:0}.gauge .arc{transition:none}#reveal .gauge .num.big{font-size:92px;margin:0}
@@ -192,10 +192,39 @@ main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwar
 #launch .msg{position:absolute;inset:auto 20px calc(48px + env(safe-area-inset-bottom));max-width:440px;margin:auto;text-align:center}#launch h2{font-size:42px;margin:0}#launch p{margin:8px 0 22px;font-size:17px}
 #launch.go .msg>*{animation:up .7s 1.6s cubic-bezier(.2,.9,.3,1) backwards}#launch.go .msg p{animation-delay:1.75s}#launch.go .msg .btn{animation-delay:1.9s}
 @media(min-width:960px){#sky,#sky[data-tab]{height:100%}#alt{display:grid;align-content:center}#road{inset:auto 0;top:38%}#quest{height:min(820px,100dvh);border-radius:28px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *{animation:none!important;transition:none!important}
+/* ---- life ---- */
+#life{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#sky,#sky[data-tab]{background:none;touch-action:pan-y}
+main{background:linear-gradient(#0c1c2ce0,#0c1c2cc4 420px);box-shadow:inset 0 1px 0 #ffffff1f}
+.card{background:#15293bdb}
+#board svg{overflow:visible;animation:sway 11s ease-in-out infinite alternate;transform-origin:50% 60%}@keyframes sway{from{transform:rotate(-2.200deg) translateY(-5px)}to{transform:rotate(2.200deg) translateY(6px)}}
+.dot{transform-box:fill-box;transform-origin:center;animation:beat calc(2.400s + var(--i)*.23s) ease-in-out infinite alternate}@keyframes beat{from{transform:scale(.86)}to{transform:scale(1.18)}}
+.nx{transform-box:fill-box;transform-origin:center}.nx.next{stroke:#ffb58a;stroke-opacity:1;animation:call 1.800s ease-out infinite}@keyframes call{from{transform:scale(1);opacity:1}to{transform:scale(3.600);opacity:0}}
+.meter i{position:relative;overflow:hidden}.meter i::after,.track i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff0,#fff,#fff0);animation:run 2.600s ease-in-out infinite}.meter i{background:#ffb58a}.track i{position:relative;overflow:hidden}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.tick{font-weight:600;color:var(--link);font-variant-numeric:tabular-nums}.over .tick{color:var(--bad)}
+.ring:not(.late) svg{animation:halo 2.800s ease-in-out infinite alternate}@keyframes halo{to{filter:drop-shadow(0 0 7px #ffb58aa0)}}
+.card.over{animation:warn 2.200s ease-in-out infinite alternate}@keyframes warn{to{border-color:#ff9a8a;box-shadow:0 0 26px #ff9a8a2e}}
+.card{transition:transform .2s}.card:active{transform:scale(.985)}
+.gift{position:relative;overflow:hidden}.gift::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#ffffff38 50%,#fff0 60%);transform:translateX(-100%);animation:sweep 3.600s ease-in-out infinite}@keyframes sweep{55%,100%{transform:translateX(100%)}}
+.gift>svg{animation:wig 3.600s ease-in-out infinite}@keyframes wig{0%,72%,100%{transform:none}76%{transform:rotate(-9deg) scale(1.08)}82%{transform:rotate(8deg) scale(1.08)}88%{transform:rotate(-5deg)}94%{transform:rotate(3deg)}}
+.env button:not(.hit):not(.gone){animation:bob 2.200s ease-in-out infinite alternate}.env button:nth-child(2){animation-delay:-.7s!important}.env button:nth-child(3){animation-delay:-1.500s!important}@keyframes bob{to{transform:translateY(-9px) rotate(2deg)}}
+.duo .av{animation:breathe 3s ease-in-out infinite alternate}.duo .av.b{animation-delay:-1.500s}@keyframes breathe{to{box-shadow:0 0 0 5px #ffb58a26,0 0 22px #ffb58a59}}
+.stop.far .num{animation:bob2 3s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.6s)}@keyframes bob2{to{transform:translateY(-6px)}}
+.spin{transform-origin:195px 176px;animation:spin 26s linear infinite}.spin.back{animation-duration:17s;animation-direction:reverse}@keyframes spin{to{transform:rotate(360deg)}}
+nav div{position:relative}nav div::before{content:"";position:absolute;left:calc(6px + (100% - 12px)/4*var(--at,0) + (100% - 12px)/8 - 34px);top:5px;width:68px;bottom:5px;border-radius:26px;background:#ffffff17;transition:left .5s cubic-bezier(.3,1.400,.5,1)}nav button{position:relative}
+nav [aria-current=page] svg{animation:hop .55s cubic-bezier(.3,1.600,.5,1)}@keyframes hop{40%{transform:translateY(-7px) scale(1.15)}}
+nav .fab{animation:fab 2.800s ease-out infinite}@keyframes fab{from{box-shadow:0 0 0 0 #ffb58a8c}70%,to{box-shadow:0 0 0 16px #ffb58a00}}nav .fab svg{transition:transform .3s}nav .fab:active svg{transform:rotate(90deg)}
+dialog[open]:not(#quest):not(#level):not(#launch){animation:rise2 .42s cubic-bezier(.2,1.150,.4,1)}@keyframes rise2{from{transform:translateY(40px) scale(.94);opacity:0}}dialog[open]::backdrop{animation:dim .3s}@keyframes dim{from{opacity:0}}
+#toast:not([hidden]){animation:rise2 .4s cubic-bezier(.2,1.200,.4,1)}
+@supports(animation-timeline:view()){main:not(.in) section .card,main:not(.in) .step,main:not(.in) .hist,main:not(.in) .badges>div{animation:seen linear both;animation-timeline:view();animation-range:entry 0% entry 60%}@keyframes seen{from{opacity:0;transform:translateY(34px) scale(.97)}}}
+#startSky{height:360px}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
+
 </head>
 <body>
+<canvas id="life" aria-hidden="true"></canvas>
 <div id="start">
   <div id="startSky"></div>
   <div class="panel">
@@ -276,26 +305,30 @@ main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwar
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,H=36e5;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,moving=(()=>{try{return localStorage.getItem('tasker-motion')}catch{}})(),calm=still&&moving!='on',H=36e5;
+document.documentElement.classList.toggle('calm',calm);
 /* ---- the night sky: points light up a constellation, a new one at every level ---- */
 const f1=n=>+n.toFixed(1),at8=(a,l)=>a[(l-1)%a.length];
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 /* night: ten stars that join into a shape, one per 10 points */
 const SHAPES=[['The Kite',[[50,0],[27,22],[10,40],[30,58],[50,78],[70,58],[90,40],[73,22],[50,40],[50,100]]],['The Boat',[[52,0],[52,34],[52,66],[8,66],[24,94],[76,94],[92,66],[52,66],[80,50],[52,0]]],['The House',[[50,0],[24,22],[0,42],[14,42],[14,94],[50,94],[86,94],[86,42],[100,42],[50,0]]],['The Crown',[[0,20],[8,80],[36,86],[64,86],[92,80],[100,20],[74,50],[50,6],[26,50],[0,20]]],['The Arrow',[[0,100],[22,78],[44,56],[66,34],[92,8],[62,6],[92,8],[94,38],[92,8],[100,0]]],['The Key',[[22,0],[4,18],[8,42],[30,48],[46,32],[42,8],[22,0],[46,32],[72,62],[98,94]]],['The Peak',[[0,96],[18,62],[34,34],[44,48],[58,14],[70,0],[80,28],[88,52],[100,96],[50,96]]],['The North Star',[[50,0],[60,38],[100,50],[60,62],[50,100],[40,62],[0,50],[40,38],[50,0],[50,50]]]];
 const NC=[['#0a1a30','#1c4a60'],['#0b1730','#3a4a78'],['#081f2b','#1e6158'],['#141a35','#5a4672'],['#0c1b2c','#7a4a45'],['#07202f','#2a6e8a'],['#10172a','#48566e'],['#0d1330','#6a5a8c']];
-function stars(l,full){
+function stars(l,plain){
  const [,P]=at8(SHAPES,l),X=q=>f1(85+q[0]*2.2),Y=q=>f1(170+q[1]*2.150),r=rnd(l*977+5);let o='';
- for(let i=0;i<120;i++){const a=r();o+=`<circle cx="${f1(r()*620-115)}" cy="${f1(r()*620-60)}" r="${f1(.5+a*a*1.500)}" fill="#fff" opacity="${f1(.25+a*.6)}"/>`}
+ if(!plain)for(let i=0;i<120;i++){const a=r();o+=`<circle cx="${f1(r()*620-115)}" cy="${f1(r()*620-60)}" r="${f1(.5+a*a*1.500)}" fill="#fff" opacity="${f1(.25+a*.6)}"/>`}
  for(let i=1;i<10;i++)o+=`<path d="M${X(P[i-1])} ${Y(P[i-1])}L${X(P[i])} ${Y(P[i])}" stroke="#fff" stroke-opacity=".2" stroke-width="1" stroke-dasharray="2 5"/><path class="on" data-i="${i}" style="--i:${i}" d="M${X(P[i-1])} ${Y(P[i-1])}L${X(P[i])} ${Y(P[i])}" stroke="#ffe9cf" stroke-width="1.700" pathLength="1"/>`;
- P.forEach((q,i)=>{o+=`<circle cx="${X(q)}" cy="${Y(q)}" r="4" fill="none" stroke="#fff" stroke-opacity=".5"/><g class="on dot" data-i="${i}" style="--i:${i}"><circle cx="${X(q)}" cy="${Y(q)}" r="${20-i%3*4}" fill="url(#gl)"/><circle cx="${X(q)}" cy="${Y(q)}" r="${5.500-i%3*.8}" fill="#fff"/></g>`});
+ P.forEach((q,i)=>{o+=`<circle cx="${X(q)}" cy="${Y(q)}" r="4" class="nx" data-j="${i}" fill="none" stroke="#fff" stroke-opacity=".5"/><g class="on dot" data-i="${i}" style="--i:${i}"><circle cx="${X(q)}" cy="${Y(q)}" r="${20-i%3*4}" fill="url(#gl)"/><circle cx="${X(q)}" cy="${Y(q)}" r="${5.500-i%3*.8}" fill="#fff"/></g>`});
  return`<defs><radialGradient id="gl"><stop stop-color="#ffd9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></radialGradient></defs>${o}`}
 let uid=0;
 const grad=(a,b)=>{const g='s'+(++uid);return`<linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect x="-900" y="-900" width="2200" height="2600" fill="url(#${g})"/>`};
 const svg=(h,o,a)=>`<svg viewBox="0 0 390 ${h}" preserveAspectRatio="${a||'xMidYMax meet'}" aria-hidden="true">${o}</svg>`;
 const BITS=['#fff','#ffe9cf','#ffb58a','#9fd3e0'],PAT=['#ffb58a','#9fd3e0','#e9d9b8'];
-const board=l=>svg(520,grad(...at8(NC,l))+stars(l)),back=l=>svg(800,grad(...at8(NC,l))+`<g transform="translate(0 40)">${stars(l)}</g>`,'xMidYMid slice');
+const board=l=>svg(520,stars(l,true)+'<g class="runner"></g>'),back=l=>svg(800,grad(...at8(NC,l))+`<g transform="translate(0 40)">${stars(l)}</g>`,'xMidYMid slice');
 const medal=l=>{const [,P]=at8(SHAPES,l);return`<svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="34" fill="${at8(NC,l)[1]}"/><path d="M${P.map(q=>f1(17+q[0]*.36)+' '+f1(17+q[1]*.36)).join('L')}" fill="none" stroke="#ffe9cf" stroke-width="1.200"/>${P.map(q=>`<circle cx="${f1(17+q[0]*.36)}" cy="${f1(17+q[1]*.36)}" r="2.200" fill="#fff"/>`).join('')}</svg>`};
-const light=p=>{const k=Math.floor(p/10);document.querySelectorAll('#board .on').forEach(e=>e.classList.toggle('off',e.dataset.i>=k))};
+const light=p=>{const k=Math.floor(p/10),B=$('board'),d=[...B.querySelectorAll('.dot')].slice(0,Math.max(0,k)).map(g=>g.firstChild.getAttribute('cx')+' '+g.firstChild.getAttribute('cy'));
+ B.querySelectorAll('.on').forEach(e=>e.classList.toggle('off',e.dataset.i>=k));B.querySelectorAll('.nx').forEach(e=>e.classList.toggle('next',e.dataset.j==Math.max(0,k)));
+ /* a spark that travels along the stars you have already lit */
+ const G=B.querySelector('.runner'),h=d.length>1&&!calm?`<g><circle r="16" fill="url(#gl)"/><circle r="3" fill="#fff"/><animateMotion dur="${1.500+d.length*.55}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" path="M${d.join('L')}"/></g>`:'';if(G.dataset.h!=h){G.dataset.h=h;G.innerHTML=h}};
 /* the mark: two rings, joined by a tick */
 const LOGO=`<svg viewBox="0 0 120 84" aria-hidden="true"><circle cx="42" cy="42" r="33" fill="none" stroke="var(--a,#ffe9cf)" stroke-width="9"/><circle cx="78" cy="42" r="33" fill="none" stroke="var(--b,#ffb58a)" stroke-width="9"/><path d="M48 42l9 10 16-20" fill="none" stroke="var(--tick,#fff)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const av=(p,s)=>`<span class="av ${p} ${s||''}" aria-hidden="true">${esc([...name(p)][0]?.toUpperCase()||'')}</span>`;
@@ -374,7 +407,7 @@ function write(col,id,data,how){
  if(demo){S=apply(S,{col,id,data,how});render();return Promise.resolve(true)}
  return new Promise(done=>{queue.push({op:{col,id,data,how},done});view();work()});
 }
-async function poll(){if(!key||working||document.hidden)return;try{const was=base;await pull();const back=offline;offline=false;if(!working&&(base!==was||back||$('app').hidden))view()}catch(e){
+async function poll(){if(!key||working||document.hidden)return;try{const was=base;await pull();const back=offline;offline=false;if(!working&&(base!==was||back||$('app').hidden)){view();news(was)}}catch(e){
  if(e?.key==401){key=null;mem.set('tasker-key','');S=EMPTY;startUI('That game key no longer works. Paste a new one.')}
  else if(!offline){offline=true;loaded?toast('No connection. Showing the last saved game.'):startUI('Your game could not be reached. Check your connection; it will keep trying.')}}}
 /* a file in outbox/ wakes the notifier, which sends it to the other phone */
@@ -444,7 +477,7 @@ const enterFx=()=>{const M=$('main');M.classList.remove('in');void M.offsetWidth
 function enter(){const fresh=$('app').hidden;if($('app').hidden)setTimeout(()=>scrollTo(0,0));$('start').hidden=true;$('app').hidden=false;$('demoBar').hidden=!demo;render();if(fresh)enterFx()}
 function due(q){const d=q.due-Date.now(),a=Math.abs(d),[n,u]=a<H?[Math.max(1,Math.round(a/6e4)),'min']:a<48*H?[Math.round(a/H),'hours']:[Math.round(a/24/H),'days'],
  f=d<0?1:Math.max(.03,Math.min(1,d/Math.max(q.due-(q.at||q.due-7*24*H),H))),c=182.2;
- return`<div class="ring ${d<0?'late':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--rt)" stroke-width="3"/><circle cx="32" cy="32" r="29" fill="none" stroke="${d<0?'#b3261e':'var(--ra)'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f1(c*f)} ${c}"/></svg><b>${n}</b>${n==1&&u!='min'?u.slice(0,-1):u}${d<0?' late':''}</div>`}
+ return`<div class="ring ${d<0?'late':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--rt)" stroke-width="3"/><circle cx="32" cy="32" r="29" fill="none" stroke="${d<0?'var(--bad)':'var(--ra)'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f1(c*f)} ${c}"/></svg><b>${n}</b>${n==1&&u!='min'?u.slice(0,-1):u}</div>`}
 const num=n=>String(n).replace('-','\u2212');
 function sky(s=stats(me)){
  const L=s.L,p=s.prog,B=$('board'),key=me+L;
@@ -463,7 +496,7 @@ function card(q){
  if(q.status=='done'&&rater(q)==me)act+=`<button class="btn" data-act="rate">Rate</button>`;
  if(open&&q.by==me)act+=`<button class="txt" data-act="edit">Edit</button><button class="txt" data-act="del">Delete</button>`;
  if(q.status=='done'&&q.doneBy==me)act+=`<span class="small">${esc(name(rater(q)))} is choosing your score</span><button class="txt" data-act="undo">Not done after all</button>`;
- return`<article class="card ${open&&q.due<Date.now()?'over':''}" data-q="${esc(q.id)}"><div class="top2"><div><h3>${esc(q.title)}</h3><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${q.who!='b'?av('a','s'):''}${q.who!='a'?av('b','s'):''}</span>${who}</span><span>${new Date(q.due).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div></div>${open?due(q):`<div class="ring"><b>${onTime(q)?'Done':'Late'}</b>${onTime(q)?'on time':'but done'}</div>`}</div>
+ return`<article class="card ${open&&q.due<Date.now()?'over':''}" data-q="${esc(q.id)}"><div class="top2"><div><h3>${esc(q.title)}</h3><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${q.who!='b'?av('a','s'):''}${q.who!='a'?av('b','s'):''}</span>${who}</span>${open?`<span class="tick" data-due="${+q.due}">${left(q.due-Date.now())}</span>`:''}<span>${new Date(q.due).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div></div>${open?due(q):`<div class="ring"><b>${onTime(q)?'Done':'Late'}</b>${onTime(q)?'on time':'but done'}</div>`}</div>
  ${q.note?`<p>${esc(q.note)}</p>`:''}${strip(q.imgs)}${open&&q.backNote!=null?`<p class="quote"><b>Sent back.</b> ${esc(q.backNote)}</p>`:''}${open&&mine&&q.pen&&isLate(q)?`<p class="cost"><span class="num">\u2212${q.pen}</span>Deadline missed. Finish it now and still earn your rating.</p>`:''}
  ${c.map((t,i)=>`<label class="cond"><input type="checkbox" data-i="${i}" id="c-${esc(q.id)}-${i}" ${tk.includes(i)?'checked':''} ${open&&mine?'':'disabled'}><span>${esc(t)}</span></label>`).join('')}
  ${q.status=='done'?strip(q.proof):''}${q.status=='done'&&q.doneNote?`<p class="quote">${esc(q.doneNote)}</p>`:''}<div class="row">${act}</div></article>`;
@@ -475,18 +508,19 @@ function top(){
 const dust=(seed,w=390,h=360)=>{const r=rnd(seed);return Array.from({length:70},()=>{const a=r();return`<circle cx="${f1(r()*w)}" cy="${f1(r()*h)}" r="${f1(.5+a*a*1.400)}" fill="#fff" opacity="${f1(.2+a*.5)}"/>`}).join('')};
 function road(){
  const s=stats(me),n=jar(me).length,o=oth(me),p=Math.max(0,s.prog),a=Math.max(1,s.L-3),N=8,W=N*104,X=i=>52+i*104,Y=i=>i%2?52:118,wave=Array.from({length:N-1},(_,i)=>`C${X(i)+52} ${Y(i)} ${X(i)+52} ${Y(i+1)} ${X(i+1)} ${Y(i+1)}`).join('');
- return`<div class="cap"><h1>Treats</h1><p>${n?`${n} sealed for you by ${esc(name(o))}`:'Win a surprise at every level'}</p></div><div id="road" tabindex="0" role="img" aria-label="You are at level ${s.L}, ${100-s.prog} points from level ${s.L+1}"><div style="width:${W}px"><svg viewBox="0 0 ${W} 190">${dust(41,W,190)}<path d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path class="go" pathLength="${(N-1)*100}" stroke-dasharray="${(s.L-a)*100+p} 9999" d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round"/></svg>${Array.from({length:N},(_,i)=>{const l=a+i;return`<div class="stop ${l==s.L?'here':l<s.L?'past':'far'}" style="left:${X(i)-44}px;top:${Y(i)-26}px;--i:${i}"><span class="num">${l}</span>${rank(l)}</div>`}).join('')}</div></div>`}
+ return`<div class="cap"><h1>Treats</h1><p>${n?`${n} sealed for you by ${esc(name(o))}`:'Win a surprise at every level'}</p></div><div id="road" tabindex="0" role="img" aria-label="You are at level ${s.L}, ${100-s.prog} points from level ${s.L+1}"><div style="width:${W}px"><svg viewBox="0 0 ${W} 190">${dust(41,W,190)}<path d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path class="go" pathLength="${(N-1)*100}" stroke-dasharray="${(s.L-a)*100+p} 9999" d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round"/>${calm?'':`<g><circle r="3.500" fill="#fff"/><circle r="9" fill="#ffe9cf" opacity=".3"/><animateMotion dur="14s" repeatCount="indefinite" path="M${X(0)} ${Y(0)}${wave}"/></g>`}</svg>${Array.from({length:N},(_,i)=>{const l=a+i;return`<div class="stop ${l==s.L?'here':l<s.L?'past':'far'}" style="left:${X(i)-44}px;top:${Y(i)-26}px;--i:${i}"><span class="num">${l}</span>${rank(l)}</div>`}).join('')}</div></div>`}
 function orbit(){
  const o=oth(me),a=stats(me),b=stats(o),pc=x=>Math.max(1,Math.min(100,x.prog)),dot=(r,s,p,c)=>`<g class="orb" style="--to:${f1(pc(s)*3.6)}deg"><circle cx="195" cy="${176-r}" r="17" fill="${c}"/><text x="195" y="${182-r}" text-anchor="middle" font-family="Marcellus,serif" font-size="17" fill="#0c1c2c" transform="rotate(${f1(-pc(s)*3.6)} 195 ${176-r})">${esc([...name(p)][0]?.toUpperCase()||'')}</text></g>`;
  const ringo=(r,s,c)=>`<circle cx="195" cy="176" r="${r}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.500"/><circle class="go" cx="195" cy="176" r="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc(s)} 200" transform="rotate(-90 195 176)"/>`;
- return`<svg viewBox="0 0 390 330" role="img" aria-label="${esc(name(me))} is at level ${a.L}, ${esc(name(o))} at level ${b.L}">${dust(77)}${ringo(122,a,'#f7e4c6')}${ringo(78,b,'#ffb58a')}${dot(122,a,me,'#f7e4c6')}${dot(78,b,o,'#ffb58a')}<text x="195" y="182" text-anchor="middle" font-family="Marcellus,serif" font-size="44" fill="#fff">${num(a.sum+b.sum)}</text><text x="195" y="204" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="13" fill="#d5dee4">points together</text></svg>`}
+ return`<svg viewBox="0 0 390 330" role="img" aria-label="${esc(name(me))} is at level ${a.L}, ${esc(name(o))} at level ${b.L}">${dust(77)}<g class="spin"><circle cx="195" cy="176" r="150" fill="none" stroke="#fff" stroke-opacity=".3" stroke-dasharray="1 13" stroke-width="2" stroke-linecap="round"/><circle cx="195" cy="26" r="4" fill="#9fd3e0"/></g><g class="spin back"><circle cx="195" cy="76" r="3" fill="#ffe9cf"/><circle cx="195" cy="276" r="2" fill="#fff"/></g>${ringo(122,a,'#f7e4c6')}${ringo(78,b,'#ffb58a')}${dot(122,a,me,'#f7e4c6')}${dot(78,b,o,'#ffb58a')}<text x="195" y="182" text-anchor="middle" font-family="Marcellus,serif" font-size="44" fill="#fff">${num(a.sum+b.sum)}</text><text x="195" y="204" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="13" fill="#d5dee4">points together</text></svg>`}
 function render(){
  if(!S.game||!me||$('app').hidden)return;
  const o=oth(me),foc=document.activeElement?.id;
  $('seg').hidden=!demo;$('seg').innerHTML=['a','b'].map(p=>`<button data-me="${p}" aria-pressed="${p==me}">${esc(name(p))}</button>`).join('');
  if(!busy)top();
+ document.querySelector('nav div').style.setProperty('--at',{quests:0,rewards:2,log:3}[tab]);
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- const duo=`<p class="say">${esc(cheer())}</p><div class="duo">${[me,o].map(p=>{const s=stats(p);return`<div>${av(p)}<span><b>${esc(name(p))}</b><span class="small">${num(s.prog)} points<br>Level ${s.L}</span></span></div>`}).join('')}</div>`;
+ const duo=`<p class="say">${esc(lines()[li%lines().length])}</p><div class="duo">${[me,o].map(p=>{const s=stats(p);return`<div>${av(p)}<span><b>${esc(name(p))}</b><span class="small">${num(s.prog)} points<br>Level ${s.L}</span></span></div>`}).join('')}</div>`;
  $('main').innerHTML=tab=='quests'?duo+quests(o):tab=='rewards'?rewards():log(o);
  fill();if(foc&&/^c-/.test(foc))$(foc)?.focus();
 }
@@ -495,7 +529,7 @@ function quests(o){
  const sec=(t,a)=>a.length?`<section><h2>${t}</h2>${a.map(card).join('')}</section>`:'';
  const mine=open.filter(q=>inQ(q,me)),now=Date.now(),run=stats(me).run,goal=run<3?3:5*Math.floor(run/5)+5;
  const nud=mine.filter(q=>q.nudgeTo==me&&!q.nudgeSeen),rem=mine.filter(q=>q.due-now<q.rem*H&&!nud.includes(q));
- return(demo?'':!S.subs?.[dev]?(home&&canPush?`<div class="alert"><b>Turn on notifications</b> to hear about tasks, ratings and deadlines.<br><button class="btn" data-act="bell" style="margin:8px 0 4px">Turn on</button></div>`:canPush&&!/iPhone|iPad/.test(navigator.userAgent)?`<div class="alert">Want alerts here too? <button data-act="bell" style="font-weight:600">Turn on notifications</button></div>`:`<div class="alert"><b>Add Tasker to your Home Screen</b> for notifications. In Safari, tap Share, then Add to Home Screen. Open it from there and paste your game key. <button data-act="copykey" style="font-weight:600">Copy my key</button></div>`):'')
+ return(calm?`<div class="alert"><b>Your phone has Reduce Motion on</b>, so Tasker is standing still. <button data-act="motion" style="font-weight:600">Animate Tasker anyway</button></div>`:'')+(demo?'':!S.subs?.[dev]?(home&&canPush?`<div class="alert"><b>Turn on notifications</b> to hear about tasks, ratings and deadlines.<br><button class="btn" data-act="bell" style="margin:8px 0 4px">Turn on</button></div>`:canPush&&!/iPhone|iPad/.test(navigator.userAgent)?`<div class="alert">Want alerts here too? <button data-act="bell" style="font-weight:600">Turn on notifications</button></div>`:`<div class="alert"><b>Add Tasker to your Home Screen</b> for notifications. In Safari, tap Share, then Add to Home Screen. Open it from there and paste your game key. <button data-act="copykey" style="font-weight:600">Copy my key</button></div>`):'')
  +(picks().length?`<button class="gift" data-act="pick">${gift}<span><strong>Pick your level ${picks()[0]} treat</strong>A little something, chosen for you</span></button>`:'')
  +(run?`<p class="quote" style="margin:0 0 14px"><b>${run} great rating${run>1?'s':''} in a row.</b> ${goal-run} more for +${goal==3?5:10} points.</p>`:'')
  +(wait.length?`<button class="gift" data-act="open">${gift}<span><strong>${wait.length>1?wait.length+' ratings from '+esc(name(o)):'A rating from '+esc(name(o))}</strong>Open it to collect your points</span></button>`:'')
@@ -664,7 +698,7 @@ document.addEventListener('click',e=>{
  if(d.photo)return getPic(d.photo).then(u=>{if(u){$('photoI').src=u;$('photo').showModal()}else toast('That photo could not be opened.')});
  if('close'in d)return t.closest('dialog').close();
  if(d.me){me=d.me;if(!demo)mem.set('tasker-me',me);return $('app').hidden?enter():render()}
- if(d.tab){tab=d.tab;render();enterFx();($('main').scrollHeight>$('main').clientHeight?$('main'):window).scrollTo?.(0,0);return}
+ if(d.tab){tab=d.tab;li=0;render();enterFx();($('main').scrollHeight>$('main').clientHeight?$('main'):window).scrollTo?.(0,0);return}
  const id=t.closest('[data-q]')?.dataset.q,q=S.quests[id];
  switch(d.act){
  case'new':return openQuest();
@@ -685,6 +719,7 @@ document.addEventListener('click',e=>{
  case'pick':return pick();
  case'claim':confetti(document.body,50);return write('treats',d.t,{claimed:Date.now()},'update');
  case'untreat':{const x=S.treats[d.t];return write('treats',d.t,null,'del').then(k=>k&&toast('Treat removed.','Undo',()=>write('treats',d.t,x,'set')))}
+ case'motion':mem.set('tasker-motion','on');return location.reload();
  case'bell':return canPush?bell():toast('Open Tasker from your Home Screen first.');
  case'copykey':return navigator.clipboard.writeText(key).then(()=>toast('Key copied.'),()=>toast('Copy did not work. Use the invite link in the Us tab.'));
  case'invite':$('invL').value=location.origin+location.pathname+'#join='+key;$('invP').textContent=`${name(oth(me))} opens this link in Safari, adds Tasker to the Home Screen, opens it there, and pastes this same link when asked.`;return $('invite').showModal();
@@ -711,6 +746,61 @@ function sample(){
 function startDemo(s){demo=true;S=s||sample();me=me&&s?me:'a';tab='quests';enter();enterFx()}
 $('tryDemo').onclick=()=>startDemo();
 $('exitDemo').onclick=()=>{demo=false;S=queue.reduce((x,j)=>apply(x,j.op),base||EMPTY);const m=mem.get('tasker-me');me=m=='a'||m=='b'?m:null;refresh()};
+/* ---- the living sky: one canvas behind every screen, with two stars for the two players ---- */
+const life=(()=>{
+ const C=$('life'),x=C.getContext('2d'),R=Math.random,TAU=6.2832;let W=0,Y=0,k=1,stars=[],shots=[],dust=[],nextShot=2.5,last=0,T=0,scr=0,touch=null,calmed=false,grad=null,hue='';
+ const sprite=(c,s=64)=>{const o=document.createElement('canvas');o.width=o.height=s*2;const g=o.getContext('2d'),r=g.createRadialGradient(s,s,0,s,s,s);r.addColorStop(0,`rgba(${c},1)`);r.addColorStop(.25,`rgba(${c},.45)`);r.addColorStop(1,`rgba(${c},0)`);g.fillStyle=r;g.fillRect(0,0,s*2,s*2);return o};
+ const G={w:sprite('255,255,255'),a:sprite('255,226,180'),b:sprite('255,165,120'),teal:sprite('60,190,180'),blue:sprite('80,130,230'),warm:sprite('214,150,62')};
+ const glow=(s,X,Z,r,a)=>{x.globalAlpha=a;x.drawImage(s,X-r,Z-r,r*2,r*2)};
+ const pair=[{s:'a',x:120,y:300,tail:[]},{s:'b',x:260,y:300,tail:[]}];
+ /* the light follows the real time of day */
+ function light(){const h=new Date().getHours(),n=h<5||h>=20?['#081527','#0f2f45','teal','blue']:h<8?['#0c1d38','#3b4a5c','warm','blue']:h<17?['#0d2a45','#1f5f70','teal','blue']:['#0b1932','#2c4460','blue','warm'];hue=n;grad=x.createLinearGradient(0,0,0,Y);grad.addColorStop(0,n[0]);grad.addColorStop(.7,n[1]);grad.addColorStop(1,'#0c1c2c')}
+ function size(){W=innerWidth;Y=innerHeight;k=Math.min(2,devicePixelRatio||1);C.width=W*k;C.height=Y*k;stars=Array.from({length:Math.min(260,W*Y/2300|0)},()=>{const d=R();return{x:R()*W,y:R()*Y,d,r:.5+d*d*1.700,f:.6+R()*2.400,p:R()*TAU}});light()}
+ const burst=(X,Z,n=16)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=30+R()*130;dust.push({x:X,y:Z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.7+R()*.7,t:0,s:i%2?'a':'b'})}};
+ const shot=()=>shots.push({x:R()*W*.7-40,y:R()*Y*.35,a:.35+R()*.35,v:420+R()*320,t:0,l:.8+R()*.5});
+ function moon(){const X=W*.86-scr*.02,Z=178-scr*.35,r=17;if(Z<-30)return;const age=((Date.now()/864e5-10962.760)%29.530588+29.530588)%29.530588/29.530588,ill=Math.cos(age*TAU);
+  glow(G.a,X,Z,62,.28);x.globalAlpha=1;x.fillStyle='#24445a';x.beginPath();x.arc(X,Z,r,0,TAU);x.fill();x.fillStyle='#fbf0dc';x.beginPath();const wax=age<.5;x.arc(X,Z,r,-TAU/4,TAU/4,!wax);x.ellipse(X,Z,Math.abs(ill)*r,r,0,TAU/4,-TAU/4,wax?ill>0:ill<=0);x.fill()}
+ function draw(dt){
+  T+=dt;scr+=(scrollY-scr)*Math.min(1,dt*9);x.setTransform(k,0,0,k,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=grad;x.fillRect(0,0,W,Y);
+  x.globalCompositeOperation='lighter';
+  /* slow curtains of light */
+  for(let i=0;i<5;i++)glow(G[hue[2+i%2]],W*(.5+.55*Math.sin(T*.11+i*1.900)),Y*(.2+.1*i)+40*Math.sin(T*.23+i*2.300)-scr*.12,W*(.42+.1*Math.sin(T*.17+i)),.13+.05*Math.sin(T*.4+i*1.400));
+  const tx=touch?(touch.x-W/2)/W:0;
+  x.fillStyle='#fff';for(const s of stars){let X=(s.x+T*(1.500+s.d*6)-tx*26*s.d)%W,Z=((s.y-scr*(.05+s.d*.22))%Y+Y)%Y;if(X<0)X+=W;
+   if(touch){const a=X-touch.x,b=Z-touch.y,q=Math.hypot(a,b);if(q<110&&q>1){const f=(1-q/110)*26*touch.p;X+=a/q*f;Z+=b/q*f}}
+   const tw=.5+.5*Math.sin(T*s.f+s.p);x.globalAlpha=(.22+.6*s.d)*(.35+.65*tw);x.beginPath();x.arc(X,Z,s.r,0,TAU);x.fill();if(s.d>.93)glow(G.w,X,Z,9+tw*7,.35*tw)}
+  if(tab=='quests'&&!$('app').hidden){x.globalCompositeOperation='source-over';moon();x.globalCompositeOperation='lighter'}
+  nextShot-=dt;if(nextShot<0){shot();nextShot=4+R()*6}
+  shots=shots.filter(s=>(s.t+=dt)<s.l);for(const s of shots){const p=s.t/s.l,X=s.x+Math.cos(s.a)*s.v*s.t,Z=s.y+Math.sin(s.a)*s.v*s.t,L=110*Math.sin(p*3.140),g=x.createLinearGradient(X,Z,X-Math.cos(s.a)*L,Z-Math.sin(s.a)*L);g.addColorStop(0,'rgba(255,240,215,.95)');g.addColorStop(1,'rgba(255,200,150,0)');x.globalAlpha=Math.sin(p*3.140);x.strokeStyle=g;x.lineWidth=2;x.beginPath();x.moveTo(X,Z);x.lineTo(X-Math.cos(s.a)*L,Z-Math.sin(s.a)*L);x.stroke();glow(G.w,X,Z,9,Math.sin(p*3.140))}
+  /* the two of you: wandering together, and drawn to your finger */
+  const cx=W/2,cy=(($('app').hidden?200:300)-scr*.55),near=.5+.5*Math.sin(T*.21);
+  const us=tab=='log'&&!$('app').hidden,by=$('demoBar').hidden?0:48;
+  pair.forEach((q,i)=>{const o=T*.55+i*3.140,r=us?146:46+near*92,X=touch&&touch.p>.4?touch.x+Math.cos(T*5+i*3.140)*24:us?cx+Math.cos(o)*r:cx+Math.cos(o)*r*1.150+18*Math.sin(T*.9+i),Z=touch&&touch.p>.4?touch.y+Math.sin(T*5+i*3.140)*24:us?by+190-scr+Math.sin(o)*r:cy+Math.sin(o*1.300)*r*.72+12*Math.cos(T*.7+i*2),e=1-Math.exp(-dt*(touch?5:1.600));
+   q.x+=(X-q.x)*e;q.y+=(Z-q.y)*e;q.tail.push([q.x,q.y]);if(q.tail.length>34)q.tail.shift();
+   x.strokeStyle=i?'#ffa578':'#ffe2b4';x.lineCap='round';for(let j=1;j<q.tail.length;j++){x.globalAlpha=j/q.tail.length*.4;x.lineWidth=j/q.tail.length*3;x.beginPath();x.moveTo(...q.tail[j-1]);x.lineTo(...q.tail[j]);x.stroke()}
+   glow(G[q.s],q.x,q.y,24+5*Math.sin(T*2.600+i*2),.9);glow(G.w,q.x,q.y,7,1)});
+  dust=dust.filter(d=>(d.t+=dt)<d.l);for(const d of dust){const f=Math.exp(-dt*2.500);d.vx*=f;d.vy=d.vy*f+40*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;glow(G[d.s],d.x,d.y,6*(1-d.t/d.l)+1,1-d.t/d.l)}
+  if(touch&&!touch.on&&(touch.p-=dt*1.500)<=0)touch=null;
+ }
+ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(document.hidden||document.querySelector('#launch[open],#level[open],#quest[open]'))return;draw(dt)}
+ const move=(e,on)=>{if(calm)return;touch={x:e.clientX,y:e.clientY,p:1,on}};
+ addEventListener('resize',()=>{if(innerWidth!=W||Math.abs(innerHeight-Y)>120){size();if(calm)draw(0)}});setInterval(light,6e5);
+ addEventListener('pointerdown',e=>{if(calm)return;move(e,true);if(!e.target.closest('main,nav,dialog,button,input,a,.panel'))burst(e.clientX,e.clientY)},{passive:true});
+ addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||touch)move(e,e.pointerType!='mouse')},{passive:true});
+ for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(touch)touch.on=false},{passive:true});
+ size();if(calm)draw(.01);else requestAnimationFrame(t=>{last=t;loop(t)});
+ return{burst,shot}})();
+/* things that keep ticking on the page itself */
+function left(d){const a=Math.abs(d)/1000|0,D=a/86400|0,h=(a%86400)/3600|0,m=(a%3600)/60|0,s=a%60;return(D?`${D}d ${h}h ${m}m`:h?`${h}h ${pad(m)}m ${pad(s)}s`:`${m}m ${pad(s)}s`)+(d<0?' late':' left')}
+setInterval(()=>{if(!document.hidden)document.querySelectorAll('[data-due]').forEach(e=>{e.textContent=left(e.dataset.due-Date.now())})},1000);
+let li=0;const lines=()=>{const o=oth(me),a=stats(me),b=stats(o),n=list().filter(q=>q.status=='rated').length,p=10-(a.prog%10+10)%10;return[cheer(),`${p} more point${p>1?'s':''} and your next star lights up`,...(n>1?[`${n} tasks finished between you two`]:[]),...(a.sum+b.sum>0?[`${num(a.sum+b.sum)} points earned together`]:[]),`${name(o)}'s star is circling yours right now`]};
+setInterval(()=>{const e=document.querySelector('#main .say');if(!e||document.hidden||document.querySelector('dialog[open]')||!S.game||!me)return;const a=lines();e.textContent=a[++li%a.length];if(!calm)e.animate([{opacity:0,transform:'translateY(10px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700,easing:'ease-out'})},6500);
+/* what the other player just did, as it happens */
+function news(was){
+ if(!was||!base||!me||!S.game||$('app').hidden)return;const o=oth(me),n=name(o);
+ for(const q of Object.values(base.quests||{})){const p=was.quests?.[q.id];
+  const m=!p?q.by==o&&`${n} just sent a task: ${q.title}`:p.status!=q.status&&(q.status=='done'&&q.doneBy==o?`${n} just finished "${q.title}"`:q.status=='rated'&&rater(q)==o?`${n} just rated "${q.title}"`:q.status=='declined'&&q.declinedBy==o?`${n} declined "${q.title}"`:'');
+  if(m){toast(m);shoot();life.shot();life.burst(innerWidth/2,innerHeight*.3,30);return}}}
 /* ---- boot; keeps a half-written quest through page updates ---- */
 async function boot(d){
  const m=d?.me||mem.get('tasker-me'),j=(location.hash.match(/^#join=(\w+)/)||[])[1];me=m=='a'||m=='b'?m:null;
@@ -721,7 +811,7 @@ async function boot(d){
  if(self.claude||location.hash=='#demo')return demo||startDemo();
  navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.clearAppBadge?.().catch?.(()=>{});
  if(key){await poll();loadKey();loadTimer()}
- setInterval(poll,20000);document.addEventListener('visibilitychange',()=>{poll();if(!document.hidden)navigator.clearAppBadge?.().catch?.(()=>{})});
+ setInterval(poll,10000);document.addEventListener('visibilitychange',()=>{poll();if(!document.hidden)navigator.clearAppBadge?.().catch?.(()=>{})});
 }
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>({me,tab,demo:demo?S:null,draft:$('quest').open?{id:cur,t:$('qTitle').value,w:document.querySelector('[name=who]:checked')?.value,d:$('qDue').value,c:getConds(),n:$('qNote').value,r:$('qRem').value}:null}));
