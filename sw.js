@@ -1,5 +1,5 @@
 // Notifications, and a saved copy of the app so it opens without a connection.
-const CACHE = 'tasker-8', SHELL = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'tasker-9', SHELL = ['./', 'manifest.webmanifest', 'tick-180.png', 'tick-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -14,7 +14,7 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data.json(); } catch {}
   e.waitUntil(Promise.all([
-    self.registration.showNotification(m.title || 'Tasker', { body: m.body || '', tag: m.tag, icon: 'icon-512.png' }),
+    self.registration.showNotification(m.title || 'Tasker', { body: m.body || '', tag: m.tag, icon: 'tick-512.png' }),
     self.navigator.setAppBadge?.(1),
   ]));
 });
