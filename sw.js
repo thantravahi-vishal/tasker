@@ -1,0 +1,23 @@
+// Notifications, and a saved copy of the app so it opens without a connection.
+const CACHE = 'tasker-1', SHELL = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch {}
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(m.title || 'Tasker', { body: m.body || '', tag: m.tag, icon: 'icon-512.png' }),
+    self.navigator.setAppBadge?.(1),
+  ]));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(w => (w[0] ? w[0].focus() : self.clients.openWindow('./'))));
+});
