@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A two-player task game for a couple, as a dark night sky. Each partner sets tasks with a deadline, conditions and photos, and rates the other out of 10. Points fill an illustrated scene, with a new level as points add up, bonus points, sealed treats, badges and reminders. Similar to a habit game or shared to-do list.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="tick-180.png">
-<meta name="build" content="10">
+<meta name="build" content="11">
 <meta name="theme-color" content="#0a1a30">
 <meta name="apple-mobile-web-app-title" content="Tasker">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@500;600&display=swap">
@@ -164,6 +164,10 @@ main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwar
 .gauge{position:relative;width:184px;height:184px;margin:14px auto;display:grid;place-items:center}.gauge svg{position:absolute;inset:0}.gauge .arc{transition:none}#reveal .gauge .num.big{font-size:92px;margin:0}
 .fx{position:fixed;z-index:20;width:7px;height:7px;border-radius:50%;pointer-events:none}.comet{left:0;top:0;width:150px;height:4px;background:linear-gradient(90deg,#ffb58a00,#ffe9cf);border-radius:4px;box-shadow:0 0 18px #ffb58a66}.drop{width:auto;height:auto;left:50%;top:34%;font-size:120px;color:var(--bad);text-shadow:0 4px 40px #000c}
 #seg{margin-left:auto}h2[tabindex]{outline:0}
+/* repeating */
+.rule1{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--link);margin:6px 0 4px}.loop{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round;animation:spin 9s linear infinite}.rep.off{opacity:.62}.rep.off .loop{animation:none}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:12px 12px}.wdays button{min-height:0;aspect-ratio:1;max-width:46px;width:100%;justify-self:center;padding:0;border-radius:50%;font-weight:600;background:var(--field);transition:transform .2s,background .2s}.wdays button:active{transform:scale(.88)}.wdays [aria-pressed=true]{background:#ffb58a;color:#0c1c2c}
+.opt{position:relative;display:block}.opt b{position:absolute;inset:0;display:grid;place-items:center end;color:var(--link);background:var(--card);pointer-events:none}
 /* new task */
 #quest{width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;padding:0;border-radius:0;background:var(--bg);overflow:hidden}
 #quest[open]{animation:sheet .45s cubic-bezier(.2,.85,.25,1)}@keyframes sheet{from{transform:translateY(100%)}}
@@ -177,8 +181,8 @@ main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwar
 .grp{background:var(--card);border-radius:18px;overflow:hidden}.grp>*+*{border-top:1px solid var(--line)}.grp:focus-within{box-shadow:0 0 0 1.5px var(--edge)}
 .line{display:grid;grid-template-columns:24px auto minmax(0,1fr);gap:12px;align-items:center;min-height:56px;padding:0 16px;font-weight:600}.line svg,.shots svg{width:24px;height:24px;fill:none;stroke:var(--soft);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 .line input,.line select,.grp textarea{background:none;border:0;width:100%;min-height:54px;padding:0;font-size:16px;-webkit-appearance:none;appearance:none}.line input:focus,.line select:focus,.grp textarea:focus{outline:0}
-.line input[type=datetime-local],.line select{text-align:right;text-align-last:right;color:var(--link);font-weight:600}.line select option{color:var(--ink);background:var(--card)}
-.line input::-webkit-date-and-time-value{text-align:right}.line input::-webkit-calendar-picker-indicator{margin-left:4px}
+.line input[type=datetime-local],.line input[type=time],.line input[type=date],.line select{text-align:right;text-align-last:right;color:var(--link);font-weight:600}.line select option{color:var(--ink);background:var(--card)}
+.line input::-webkit-date-and-time-value{text-align:right}.line input[type=time],.line input[type=date]{justify-self:end;width:auto}.opt input{margin-left:auto;display:block}.line input::-webkit-calendar-picker-indicator{margin-left:4px}
 .line.ci{grid-template-columns:24px minmax(0,1fr)}.ci i{width:20px;height:20px;border:1.5px solid var(--edge);border-radius:50%;margin:2px}.ci:last-child i{border-style:dashed}.ci input{font-weight:500}
 .grp textarea{display:block;padding:15px 16px;resize:none}#quest .small{margin:10px 2px 0}
 .shots{margin-top:12px}.shots .add{display:block;margin:0}.shots .add span{display:flex;gap:10px;align-items:center;justify-content:center;min-height:54px;border:1.5px dashed var(--edge);border-radius:18px;font-weight:600}
@@ -266,9 +270,14 @@ dialog[open]:not(#quest):not(#level):not(#launch){animation:rise2 .42s cubic-bez
   <h3>When</h3>
   <div class="chips" id="when"></div>
   <div class="grp">
-   <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v5M16 3v5"/></svg><span>Deadline</span><input id="qDue" type="datetime-local" required></label>
+   <label class="line" id="qDueL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v5M16 3v5"/></svg><span id="qDueT">Deadline</span><input id="qDue" type="datetime-local" required></label>
+   <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 0 1 12-4.500L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.500L5 15M5 20v-5h5"/></svg><span>Repeat</span><select id="qRep"><option value="">Never</option><option value="daily">Every day</option><option value="week">Every weekday</option><option value="days">On chosen days</option><option value="two">Every 2 weeks</option><option value="month">Every month</option></select></label>
+   <div class="wdays" id="qDays" role="group" aria-label="Days" hidden></div>
+   <label class="line" id="qTimeL" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg><span>Due at</span><input id="qTime" type="time" value="20:00"></label>
+   <label class="line" id="qEndL" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-2.500 4L18 13H6"/></svg><span>Last date</span><span class="opt"><b id="qEndT">Never ends</b><input id="qEnd" type="date"></span></label>
    <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Remind</span><select id="qRem"></select></label>
   </div>
+  <p class="small" id="repN" role="status" hidden></p>
   <p class="small" id="remN" hidden>The to-the-minute timer is not running, so a short reminder like this can arrive late or not at all.</p>
   <h3>Conditions</h3>
   <div class="grp" id="qConds"></div>
@@ -338,7 +347,7 @@ const RANK=['Beginner','Helper','Achiever','Pro','Expert','Champion','Hero','Leg
 const gift='<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M2 6q0-4 4-4h52q4 0 4 4v36q0 4-4 4H6q-4 0-4-4z" fill="#fff"/><path d="M3 44l23-21h12l23 21q-1 2-3 2H6q-2 0-3-2z" fill="#eceae6"/><path d="M3 4l24 21q5 4 10 0L61 4q-1-2-3-2H6Q4 2 3 4z" fill="#dcd8d0"/><circle cx="32" cy="27" r="8" fill="var(--b)"/><path d="M28.500 27l2.500 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ---- a line of encouragement that fits the moment ---- */
 function cheer(){
- const s=stats(me),n=s.sum,p=need(s.L)-s.prog,L=s.L,o=oth(me),gap=pts(o)-n,run=s.run,mine=list().filter(q=>q.status=='open'&&inQ(q,me)),wait=rated(me).some(q=>!q['seen_'+me]);
+ const s=stats(me),n=s.sum,p=need(s.L)-s.prog,L=s.L,o=oth(me),gap=pts(o)-n,run=s.run,mine=list().filter(q=>q.status=='open'&&inQ(q,me)&&current(q)),wait=rated(me).some(q=>!q['seen_'+me]);
  if(wait)return`${name(o)} has left you something to open`;
  if(mine.some(q=>q.due<Date.now()))return'There is still time to win those points back';
  if(!s.n&&n>=0)return'Your first points are one task away';
@@ -357,7 +366,7 @@ const inQ=(q,p)=>q.who==p||q.who=='both',rater=q=>oth(q.doneBy);
 const rated=p=>list().filter(q=>q.status=='rated'&&inQ(q,p)).sort((x,y)=>x.ratedAt-y.ratedAt);
 const shown=p=>rated(p).filter(q=>p!=me||q['seen_'+p]);
 /* minus points: once per task, for declining it or letting its deadline pass. Tasks from before this rule carry no q.pen. */
-const PEN=5,isLate=q=>!q.okd&&(q.doneAt||q.declinedAt||Date.now())>q.due;
+const PEN=5,isLate=q=>!q.okd&&q.status!='skipped'&&(q.doneAt||q.declinedAt||Date.now())>q.due;
 const pens=p=>list().filter(q=>q.pen&&inQ(q,p)).flatMap(q=>q.status=='declined'&&q.declinedBy==p?[{q,n:q.pen,at:q.declinedAt,why:'Declined'}]:isLate(q)?[{q,n:q.pen,at:q.due,why:'Deadline missed'}]:[]);
 /* bonuses: only for the person who did a task alone. Shared tasks earn no bonus and leave the streak as it is. */
 function bonuses(q,run,last){
@@ -380,13 +389,54 @@ const pts=p=>stats(p).sum,/* points needed to get out of level l: 30, 40, 50 and
  need=l=>Math.min(100,20+l*10),start=l=>{let t=0;for(let i=1;i<l;i++)t+=need(i);return t},lvl=n=>{let l=1;while(n>=start(l+1))l++;return l},pct=s=>Math.max(0,s.prog/need(s.L)*100),onTime=q=>q.doneAt<=q.due;
 const B=[['1st','First win','One rated task',s=>s.n>=1],['10','Perfect ten','A 10 out of 10',s=>s.tens>=1],['x5','Always on time','5 on time in a row',s=>s.best>=5],['x3','Better together','3 shared tasks',s=>s.both>=3],['100','Century','100 points',s=>s.sum>=100],['x25','Unstoppable','25 rated tasks',s=>s.n>=25]];
 const patch=(t,c)=>`<svg viewBox="-40 -40 80 80" aria-hidden="true"><circle r="36" fill="none" stroke="${c}" stroke-width="5"/><circle r="28" fill="${c}" opacity=".16"/><text y="8" text-anchor="middle" font-family="Figtree,system-ui" font-weight="600" font-size="${t.length>2?19:23}" fill="var(--ink)">${t}</text></svg>`;
+/* ---- repeating tasks: a rule makes one task per turn, two weeks ahead, so reminders work while the app is closed ----
+   rule: {k:'days',d:[1,3,5],t:'19:00'}, {k:'two',from:'2026-12-25',t} or {k:'month',from,t}; until is an optional last date */
+const DAY=864e5,AHEADD=14*DAY,DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const dn=s=>Date.parse(s+'T00:00:00Z')/DAY,fmtz={};
+/* the clock time in the zone the task was set in, so 7 PM stays 7 PM */
+const wall=(ms,tz)=>{const f=fmtz[tz]||=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}),p=Object.fromEntries(f.formatToParts(ms).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)};
+const instant=(n,t,tz)=>{const w=n*DAY+t.split(':')[0]*H+t.split(':')[1]*6e4;let g=w;for(let i=0;i<2;i++)g+=w-wall(g,tz);return g};
+function turns(s,a,b){
+ const r=s.rule,out=[],f=r.from?dn(r.from):-1e9,z=Math.min(Math.floor(wall(b,s.tz)/DAY),r.until?dn(r.until):1e9);
+ for(let n=Math.max(f,Math.floor(wall(a,s.tz)/DAY));n<=z;n++){const d=new Date(n*DAY);
+  const hit=r.k=='days'?r.d.includes(d.getUTCDay()):r.k=='two'?(n-f)%14==0:d.getUTCDate()==Math.min(new Date(f*DAY).getUTCDate(),new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate());
+  if(hit){const t=instant(n,r.t,s.tz);if(t>a&&t<=b)out.push(t)}}
+ return out}
+const upcoming=(s,now)=>{const a=turns(s,now,now+AHEADD);return a.length?a:turns(s,now,now+70*DAY).slice(0,1)};
+/* adds the turns that are missing. Both phones make the same ids, so nothing is ever doubled. */
+function roll(st,now){
+ let q=null;for(const s of Object.values(st.series||{})){if(s.paused)continue;
+  for(const due of upcoming(s,now)){const id=s.id+'-'+(due/6e4).toString(36);if((q||st.quests)[id])continue;q=q||{...st.quests};
+   const prev=turns(s,due-70*DAY,due-1).pop();q[id]={id,series:s.id,title:s.title,who:s.who,by:s.by,conds:s.conds,note:s.note,imgs:s.imgs,rem:s.rem,pen:s.pen,due,at:prev>s.at?prev:s.at,status:'open',ticks:[]}}}
+ return q?{...st,quests:q}:st}
+/* a new, changed, paused or stopped repeat replaces its coming turns; past ones stay as they were */
+function plan(st,id,s,now){
+ const series={...st.series},quests={...st.quests},old={};if(s)series[id]=s;else delete series[id];
+ for(const q of Object.values(quests))if(q.series==id&&q.status=='open'&&q.due>now){old[q.id]=q;delete quests[q.id]}
+ const n=roll({...st,series,quests},now);for(const k in old){const q=n.quests[k];if(q&&q.conds.join('\n')==(old[k].conds||[]).join('\n'))n.quests[k]={...q,at:old[k].at,ticks:old[k].ticks}}
+ return n}
+/* one turn is on the list at a time: the next opens when the one before is over */
+const twins=q=>list().filter(x=>x.series==q.series&&x.id!=q.id),graceEnd=q=>{const n=Math.min(...twins(q).filter(x=>x.due>q.due).map(x=>x.due));return q.due+Math.min(DAY,(n-q.due)/2)};
+const current=q=>{if(!q.series||q.status!='open')return true;const now=Date.now();return now>q.due?now<graceEnd(q):now>=q.at&&!twins(q).some(x=>x.status=='open'&&x.due<now&&now<graceEnd(x))};
+const clock=t=>new Date(2000,0,1,...t.split(':')).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),dayName=t=>new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+function says(r){
+ const D=[1,2,3,4,5,6,0].filter(d=>r.d?.includes(d)).map(d=>DN[d]),k=r.d?[...r.d].sort().join(''):'',n=r.from?+r.from.slice(8):0,th=n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th';
+ return(r.k=='two'?`Every 2 weeks on ${DN[new Date(dn(r.from)*DAY).getUTCDay()]}`:r.k=='month'?`Monthly on the ${n}${th}`:k=='0123456'?'Every day':k=='12345'?'Every weekday':'Every '+(D.length>1?D.slice(0,-1).join(', ')+' and '+D.at(-1):D[0]))+` at ${clock(r.t)}`+(r.until?`, until ${dayName(dn(r.until)*DAY+12*H)}`:'')}
+/* this runs after every sync */
+function keep(){if(!S.game||!me||(!demo&&(!loaded||offline||working||queue.length)))return;const now=Date.now();if(roll(S,now)!==S)write('series','',{now},'roll')}
+function repeats(o){
+ const a=Object.values(S.series||{}).sort((x,y)=>x.at-y.at);if(!a.length)return'';
+ return`<section><h2>Repeating</h2>${a.map(s=>{const n=list().filter(q=>q.series==s.id&&q.status=='open'&&q.due>Date.now()).sort((x,y)=>x.due-y.due)[0],own=s.by==me||s.who=='both';
+  return`<article class="card rep ${s.paused?'off':''}" data-s="${esc(s.id)}"><h3>${esc(s.title)}</h3><p class="rule1">${LOOP}${esc(says(s.rule))}</p><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${s.who!='b'?av('a','s'):''}${s.who!='a'?av('b','s'):''}</span>${s.who=='both'?'Both of you':`For ${s.who==me?'you':esc(name(s.who))}`}</span><span>${s.paused?'Paused':n?`Next: ${dayName(n.due)}`:'Finished'}</span></div>${own?`<div class="row"><button class="btn two" data-act="sedit">Edit</button><button class="txt" data-act="spause">${s.paused?'Resume':'Pause'}</button><button class="txt" data-act="sstop">Stop</button></div>`:''}</article>`}).join('')}</section>`}
+const LOOP='<svg class="loop" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 0 1 12-4.500L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.500L5 15M5 20v-5h5"/></svg>';
 /* ---- storage: one JSON file in a private GitHub repository ---- */
-const REPO='thantravahi-vishal/tasker-data',API='https://api.github.com/repos/'+REPO,EMPTY={game:null,quests:{},treats:{},subs:{}};
+const REPO='thantravahi-vishal/tasker-data',API='https://api.github.com/repos/'+REPO,EMPTY={game:null,quests:{},treats:{},subs:{},series:{}};
 let base=null,sha=null,etag=null,queue=[],working=false,pushKey=null,offline=false;
 const enc=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o,null,1)))b+=String.fromCharCode(c);return btoa(b)};
 const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0))));
 const api=(path,o={})=>fetch(API+path,{cache:'no-store',...o,headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json',...o.headers}});
 function apply(st,{col,id,data,how}){
+ if(how=='roll')return roll(st,data.now);if(how=='plan')return plan(st,id,data.s,data.now);
  st={...st};if(col=='game'){st.game=how=='set'?data:{...st.game,...data};return st}
  st[col]={...st[col]};if(how=='del')delete st[col][id];else if(how=='set')st[col][id]=data;else if(st[col][id])st[col][id]={...st[col][id],...data};return st}
 function view(){const v=queue.reduce((x,j)=>apply(x,j.op),base||EMPTY);if(demo)liveS=v;else{S=v;refresh()}}
@@ -410,7 +460,7 @@ function write(col,id,data,how){
  if(demo){S=apply(S,{col,id,data,how});render();return Promise.resolve(true)}
  return new Promise(done=>{queue.push({op:{col,id,data,how},done});view();work()});
 }
-async function poll(){if(!key||working||document.hidden)return;try{const was=base;await pull();const back=offline;offline=false;if(!working&&(base!==was||back||$('app').hidden)){view();news(was)}}catch(e){
+async function poll(){if(!key||working||document.hidden)return;try{const was=base;await pull();const back=offline;offline=false;if(!working&&(base!==was||back||$('app').hidden)){view();news(was)}keep()}catch(e){
  if(e?.key==401){key=null;mem.set('tasker-key','');S=EMPTY;startUI('That game key no longer works. Paste a new one.')}
  else if(!offline){offline=true;loaded?toast('No connection. Showing the last saved game.'):startUI('Your game could not be reached. Check your connection; it will keep trying.')}}}
 /* a file in outbox/ wakes the notifier, which sends it to the other phone */
@@ -497,10 +547,11 @@ function card(q){
  if(open&&mine&&(q.by!=me||q.who=='both'))act+=`<button class="txt" data-act="deny">Decline</button>`;
  if(open&&q.who!=me)act+=`<button class="btn two" data-act="nudge">Remind</button>`;
  if(q.status=='done'&&rater(q)==me)act+=`<button class="btn" data-act="rate">Rate</button>`;
- if(open&&q.by==me)act+=`<button class="txt" data-act="edit">Edit</button><button class="txt" data-act="del">Delete</button>`;
+ if(open&&q.series&&q.by==me)act+=`<button class="txt" data-act="skip">Skip this one</button>`;
+ else if(open&&q.by==me)act+=`<button class="txt" data-act="edit">Edit</button><button class="txt" data-act="del">Delete</button>`;
  if(q.status=='done'&&q.doneBy==me)act+=`<span class="small">${esc(name(rater(q)))} is choosing your score</span><button class="txt" data-act="undo">Not done after all</button>`;
  return`<article class="card ${open&&q.due<Date.now()?'over':''}" data-q="${esc(q.id)}"><div class="top2"><div><h3>${esc(q.title)}</h3><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${q.who!='b'?av('a','s'):''}${q.who!='a'?av('b','s'):''}</span>${who}</span>${open?`<span class="tick" data-due="${+q.due}">${left(q.due-Date.now())}</span>`:''}<span>${new Date(q.due).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div></div>${open?due(q):`<div class="ring"><b>${onTime(q)?'Done':'Late'}</b>${onTime(q)?'on time':'but done'}</div>`}</div>
- ${q.note?`<p>${esc(q.note)}</p>`:''}${strip(q.imgs)}${open&&q.backNote!=null?`<p class="quote"><b>Sent back.</b> ${esc(q.backNote)}</p>`:''}${open&&mine&&q.pen&&isLate(q)?`<p class="cost"><span class="num">\u2212${q.pen}</span>Deadline missed. Finish it now and still earn your rating.</p>`:''}
+ ${q.series&&S.series?.[q.series]?`<p class="rule1">${LOOP}${esc(says(S.series[q.series].rule))}</p>`:''}${q.note?`<p>${esc(q.note)}</p>`:''}${strip(q.imgs)}${open&&q.backNote!=null?`<p class="quote"><b>Sent back.</b> ${esc(q.backNote)}</p>`:''}${open&&mine&&q.pen&&isLate(q)?`<p class="cost"><span class="num">\u2212${q.pen}</span>Deadline missed. Finish it now and still earn your rating.</p>`:''}
  ${c.map((t,i)=>`<label class="cond"><input type="checkbox" data-i="${i}" id="c-${esc(q.id)}-${i}" ${tk.includes(i)?'checked':''} ${open&&mine?'':'disabled'}><span>${esc(t)}</span></label>`).join('')}
  ${q.status=='done'?strip(q.proof):''}${q.status=='done'&&q.doneNote?`<p class="quote">${esc(q.doneNote)}</p>`:''}<div class="row">${act}</div></article>`;
 }
@@ -528,7 +579,7 @@ function render(){
  fill();if(foc&&/^c-/.test(foc))$(foc)?.focus();
 }
 function quests(o){
- const qs=list().sort((x,y)=>x.due-y.due),open=qs.filter(q=>q.status=='open'),wait=rated(me).filter(q=>!q['seen_'+me]);
+ const qs=list().filter(current).sort((x,y)=>x.due-y.due),open=qs.filter(q=>q.status=='open'),wait=rated(me).filter(q=>!q['seen_'+me]);
  const sec=(t,a)=>a.length?`<section><h2>${t}</h2>${a.map(card).join('')}</section>`:'';
  const mine=open.filter(q=>inQ(q,me)),now=Date.now(),run=stats(me).run,goal=run<3?3:5*Math.floor(run/5)+5;
  const nud=mine.filter(q=>q.nudgeTo==me&&!q.nudgeSeen),rem=mine.filter(q=>q.due-now<q.rem*H&&!nud.includes(q));
@@ -541,7 +592,7 @@ function quests(o){
  +rem.filter(q=>q.due>now||!q.pen).map(q=>`<div class="alert"><b>${q.due<now?'Past its time, not too late:':'Coming up:'}</b> ${esc(q.title)}</div>`).join('')
  +sec('Waiting for your rating',qs.filter(q=>q.status=='done'&&rater(q)==me))
  +(mine.length?sec('For you',mine):`<section><div class="empty"><h3>All done</h3><p>What could you two do next?</p><button class="btn" data-act="new">New task</button></div></section>`)
- +sec(`${esc(name(o))}'s list`,open.filter(q=>q.who==o))+sec('With your partner',qs.filter(q=>q.status=='done'&&q.doneBy==me));
+ +sec(`${esc(name(o))}'s list`,open.filter(q=>q.who==o))+sec('With your partner',qs.filter(q=>q.status=='done'&&q.doneBy==me))+repeats(o);
 }
 const treats=()=>Object.values(S.treats||{}),jar=p=>treats().filter(t=>t.for==p&&!t.level);
 function picks(){const L=stats(me).L,a=[];if(jar(me).length)for(let l=2;l<=L;l++)if(!treats().some(t=>t.for==me&&t.level==l))a.push(l);return a}
@@ -643,7 +694,7 @@ const IDEAS=[['Plan a phone-free evening','both','Phones in a drawer by 7\nOne o
 let ii=Math.floor(Math.random()*IDEAS.length);
 function setWho(v){$('qWho').innerHTML=[[oth(me),name(oth(me))],['both','Both of us']].map(([k,t])=>`<label><input type="radio" name="who" value="${k}" ${(k==v||v==me&&k!='both')?'checked':''}><span>${k=='both'?av('a','s')+av('b','s'):av(k,'s')}<i>${esc(t)}</i></span></label>`).join('');stake()}
 /* the button and the line above it say who gets the task and what is at stake */
-function stake(){const b=document.querySelector('[name=who]:checked')?.value=='both',old=S.quests[cur];$('qGo').textContent=old?'Save changes':b?'Start it together':`Send to ${name(oth(me))}`;
+function stake(){const b=document.querySelector('[name=who]:checked')?.value=='both',old=S.quests[cur]||S.series?.[curS];$('qGo').textContent=old?'Save changes':b?'Start it together':`Send to ${name(oth(me))}`;
  $('qStake').innerHTML=`<b>Up to +10</b>${b?' for each of you':' plus bonuses'}${old&&!old.pen?'':`<b class="late">\u2212${PEN}</b>if declined or late`}`}
 $('qWho').onchange=stake;
 /* conditions: one row each; the last row is always an empty one to type in */
@@ -654,9 +705,19 @@ $('qConds').oninput=()=>{const a=[...document.querySelectorAll('.ci input')];if(
 $('qConds').addEventListener('focusout',()=>setTimeout(()=>document.querySelectorAll('.ci:not(:last-child)').forEach(l=>{if(!l.lastChild.value.trim()&&!l.contains(document.activeElement))l.remove()})));
 $('questF').addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.tagName!='INPUT'||e.target.type=='radio')return;e.preventDefault();const r=e.target.closest('.ci');if(r)r.nextElementSibling?.lastChild.focus();else if(e.target.id=='qTitle')e.target.blur()});
 $('idea').onclick=()=>{const [t,w,c]=IDEAS[ii++%IDEAS.length];$('qTitle').value=t;setConds(c.split('\n'));setWho(w||oth(me))};
+/* the repeat rule in the form */
+let curS=null;
+$('qDays').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}" aria-pressed="false" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]}">${DN[d][0]}</button>`).join('');
+function getRule(){const k=$('qRep').value,due=$('qDue').value,until=$('qEnd').value;if(!k)return null;
+ return{...(k=='two'||k=='month'?{k,from:due.slice(0,10),t:due.slice(11,16)}:{k:'days',d:k=='daily'?[0,1,2,3,4,5,6]:k=='week'?[1,2,3,4,5]:[...document.querySelectorAll('#qDays [aria-pressed=true]')].map(b=>+b.dataset.wd),t:$('qTime').value}),...(until?{until}:{})}}
+function setRule(r){const k=r?.d?[...r.d].sort().join(''):'';$('qRep').value=!r?'':r.k!='days'?r.k:k=='0123456'?'daily':k=='12345'?'week':'days';$('qRep').options[0].disabled=!!curS;
+ document.querySelectorAll('#qDays button').forEach(b=>b.setAttribute('aria-pressed',!!r?.d?.includes(+b.dataset.wd)));if(r)$('qTime').value=r.t;$('qEnd').value=r?.until||''}
+$('qDays').onclick=e=>{const b=e.target.closest('[data-wd]');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');fit()}};
+$('qRep').onchange=()=>{if($('qRep').value){if(+$('qRem').value>720)$('qRem').value=60;if($('qRep').value=='days'&&!document.querySelector('#qDays [aria-pressed=true]'))document.querySelector(`#qDays [data-wd="${new Date($('qDue').value).getDay()}"]`)?.setAttribute('aria-pressed',true)}fit();stake()};
+$('qTime').oninput=$('qEnd').oninput=()=>fit();
 let again=null;$('quest').addEventListener('close',()=>again=null);
-function openQuest(q,v,imgs){
- cur=q?.id||null;$('qH').textContent=q?'Edit task':'New task';
+function openQuest(q,v,imgs,series){
+ cur=q?.id||null;curS=series?.id||null;setRule(series?.rule);$('qH').textContent=series?'Edit repeating task':q?'Edit task':'New task';
  v=v||{t:q?.title||'',w:q?.who||oth(me),d:loc(q?new Date(q.due):at(1,20)),c:q?.conds||[],n:q?.note||'',r:Math.round((q?.rem||24)*60)};
  $('qTitle').value=v.t;setWho(v.w);$('qDue').value=v.d;setConds(v.c);$('qNote').value=v.n;$('qRem').value=v.r;fit();startDraft('q',q?.imgs||imgs);$('quest').showModal();$('quest').querySelector('.body').scrollTop=0;if(!q&&!v.t&&matchMedia('(hover:hover)').matches)$('qTitle').focus();else document.activeElement.blur();
 }
@@ -664,14 +725,21 @@ const form=(id,fn)=>$(id).onsubmit=async e=>{e.preventDefault();const b=e.submit
 const REM=[[1,'1 minute'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours'],[360,'6 hours'],[720,'12 hours'],[1440,'1 day'],[2880,'2 days'],[4320,'3 days'],[7200,'5 days'],[10080,'1 week'],[14400,'10 days'],[21600,'15 days'],[43200,'1 month']];
 $('qRem').innerHTML=REM.map(([m,t])=>`<option value="${m}">${t} before</option>`).join('');
 /* only offer reminders that are still ahead */
-function fit(){const d=new Date($('qDue').value).getTime()-Date.now(),o=[...$('qRem').options];document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',$('qDue').value==loc(WHEN[b.dataset.w][1]())));$('qDue').setCustomValidity(d<6e4?'Pick a deadline in the future.':'');
+function fit(){
+ const rule=getRule(),dated=!rule||rule.k!='days',now=Date.now();$('when').hidden=!!rule;$('qDueL').hidden=!dated;$('qDueT').textContent=rule?'First time':'Deadline';$('qTimeL').hidden=dated;$('qDays').hidden=$('qRep').value!='days';$('qEndL').hidden=$('repN').hidden=!rule;$('qEndT').hidden=!!$('qEnd').value;
+ let next=[];if(rule&&rule.t){try{next=turns({rule,tz:TZ},now,now+130*DAY)}catch{}$('repN').textContent=rule.d&&!rule.d.length?'Pick at least one day.':next.length?`${says(rule)}. ${curS?'Next':'First'}: ${dayName(next[0])}.`:'There is no date left before the last date.'}
+ const d=rule?Math.min(...next.slice(1,9).map((t,i)=>t-next[i]),31*DAY):new Date($('qDue').value).getTime()-now,o=[...$('qRem').options];document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',$('qDue').value==loc(WHEN[b.dataset.w][1]())));$('qDue').setCustomValidity(!rule&&d<6e4?'Pick a deadline in the future.':'');
  o.forEach(x=>x.disabled=x.value*6e4>=d);if($('qRem').selectedOptions[0]?.disabled)$('qRem').value=o.filter(x=>!x.disabled).pop()?.value||1;
  $('remN').hidden=demo||minute||+$('qRem').value>30}
 $('qDue').oninput=$('qRem').onchange=fit;
 form('questF',async()=>{
- const due=new Date($('qDue').value).getTime(),old=S.quests[cur],conds=getConds(),redo=again;if(!due)return false;
+ const due=new Date($('qDue').value).getTime(),old=S.quests[cur],conds=getConds(),redo=again;if(!due)return false;const rule=getRule();
  const v={title:$('qTitle').value.trim(),who:document.querySelector('[name=who]:checked').value,due,conds,note:$('qNote').value.trim(),rem:$('qRem').value/60};if(!v.title)return false;
+ if(rule&&(!rule.t||!turns({rule,tz:TZ},Date.now(),Date.now()+130*DAY).length)){toast($('repN').textContent||'Pick a time.');return false}
  const imgs=await upload();if(!imgs)return false;v.imgs=imgs;
+ if(rule){const was=S.series?.[curS],id=curS||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{due:_,...w}=v,now=Date.now();
+  const s={...w,id,by:was?.by||me,at:was?.at||now,pen:PEN,rule,tz:TZ,...(was?.paused?{paused:true}:{})};
+  const ok=await write('series',id,{s,now},'plan');if(ok){if(old)write('quests',cur,null,'del');if(redo)write('quests',redo,{declSeen:true},'update');if(!was)shoot();toast(was?'All coming turns are updated.':says(rule)+'.');if(!was)tell(oth(me),`A repeating task from ${name(me)}`,`${v.title}. ${says(rule)}.`,id)}return ok}
  if(old){const kept=(old.ticks||[]).map(i=>conds.indexOf(old.conds[i])).filter(i=>i>=0);return write('quests',cur,{...v,ticks:kept},'update')}
  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const ok=await write('quests',id,{...v,id,by:me,status:'open',ticks:[],at:Date.now(),pen:PEN},'set');if(ok){shoot();toast(v.who=='both'?'You are both on it.':`Sent to ${name(oth(me))}.`);if(redo)write('quests',redo,{declSeen:true},'update');if(v.who!=me)tell(oth(me),`A new task from ${name(me)}`,v.title,id)}return ok});
@@ -703,7 +771,7 @@ document.addEventListener('click',e=>{
  if('close'in d)return t.closest('dialog').close();
  if(d.me){me=d.me;if(!demo)mem.set('tasker-me',me);return $('app').hidden?enter():render()}
  if(d.tab){tab=d.tab;li=0;render();enterFx();($('main').scrollHeight>$('main').clientHeight?$('main'):window).scrollTo?.(0,0);return}
- const id=t.closest('[data-q]')?.dataset.q,q=S.quests[id];
+ const id=t.closest('[data-q]')?.dataset.q,q=S.quests[id],sid=t.closest('[data-s]')?.dataset.s;
  switch(d.act){
  case'new':return openQuest();
  case'edit':return openQuest(q);
@@ -718,6 +786,10 @@ document.addEventListener('click',e=>{
  case'undo':return write('quests',id,{status:'open',doneBy:null,doneAt:null},'update');
  case'nudge':if(Date.now()-(q.nudgeAt||0)<6e5)return toast('You sent one a moment ago. Give it ten minutes.');return write('quests',id,{nudgeTo:oth(me),nudgeSeen:false,nudgeAt:Date.now()},'update').then(k=>{if(k){toast('Reminder sent.');tell(oth(me),`A reminder from ${name(me)}`,q.title,id)}});
  case'ok':return write('quests',id,{nudgeSeen:true},'update');
+ case'skip':return write('quests',id,{status:'skipped'},'update').then(k=>k&&toast('Skipped. No points lost.','Undo',()=>write('quests',id,{status:'open'},'update')));
+ case'sedit':{const x=S.series[sid];return openQuest(null,{t:x.title,w:x.who,d:x.rule.from?x.rule.from+'T'+x.rule.t:loc(at(1,20)),c:x.conds,n:x.note,r:Math.round(x.rem*60)},x.imgs,x)}
+ case'spause':{const x=S.series[sid];return write('series',sid,{s:{...x,paused:!x.paused},now:Date.now()},'plan').then(k=>k&&toast(x.paused?'Running again.':'Paused. Nothing is due until you resume it.'))}
+ case'sstop':{const x=S.series[sid];return write('series',sid,{s:null,now:Date.now()},'plan').then(k=>k&&toast('Stopped. Points already earned stay.','Undo',()=>write('series',sid,{s:x,now:Date.now()},'plan')))}
  case'del':return write('quests',id,null,'del').then(k=>k&&toast('Task deleted.','Undo',()=>write('quests',id,q,'set')));
  case'prize':$('zH').textContent='A treat for '+name(oth(me));$('zP').textContent=`${name(oth(me))} sees it only after picking it at a new level.`;$('zText').value='';return $('prize').showModal();
  case'pick':return pick();
@@ -746,9 +818,9 @@ function sample(){
  o('Choose a new lamp','b','a',50,['Fits the corner']);
  o('Return the library books','a','b',-3,[]);
  o('Tidy the balcony','b','a',5,['Sweep the floor','Old pots gone'],{status:'done',doneBy:'b',doneAt:n-H,ticks:[0,1],doneNote:'I even wiped the railing.'});
- return{game:{a:'Sam',b:'Alex'},quests:qs,treats:Object.fromEntries([['a','A full evening of your pick, no complaints'],['a','Dinner out, my treat'],['a','One free pass on the dishes'],['a','Shoulder massage'],['b','Saturday lie-in'],['b','Coffee in bed for a week']].map(([f,text],i)=>['t'+i,{id:'t'+i,for:f,by:oth(f),text}]).concat([['u1',{id:'u1',for:'a',by:'b',text:'Breakfast at our café',level:2,wonAt:n,claimed:n}],['u2',{id:'u2',for:'a',by:'b',text:'You choose the film',level:3,wonAt:n,claimed:n}],['u3',{id:'u3',for:'b',by:'a',text:'A long drive, my playlist off',level:2,wonAt:n,claimed:n}]]))};
+ return{series:{w1:{id:'w1',title:'Evening walk, phones at home',who:'both',by:'b',conds:['At least 20 minutes'],note:'',imgs:[],rem:1,pen:PEN,at:n,tz:TZ,rule:{k:'days',d:[1,3,5],t:'19:00'}}},game:{a:'Sam',b:'Alex'},quests:qs,treats:Object.fromEntries([['a','A full evening of your pick, no complaints'],['a','Dinner out, my treat'],['a','One free pass on the dishes'],['a','Shoulder massage'],['b','Saturday lie-in'],['b','Coffee in bed for a week']].map(([f,text],i)=>['t'+i,{id:'t'+i,for:f,by:oth(f),text}]).concat([['u1',{id:'u1',for:'a',by:'b',text:'Breakfast at our café',level:2,wonAt:n,claimed:n}],['u2',{id:'u2',for:'a',by:'b',text:'You choose the film',level:3,wonAt:n,claimed:n}],['u3',{id:'u3',for:'b',by:'a',text:'A long drive, my playlist off',level:2,wonAt:n,claimed:n}]]))};
 }
-function startDemo(s){demo=true;S=s||sample();me=me&&s?me:'a';tab='quests';enter();enterFx()}
+function startDemo(s){demo=true;S=roll(s||sample(),Date.now());me=me&&s?me:'a';tab='quests';enter();enterFx()}
 $('tryDemo').onclick=()=>startDemo();
 $('exitDemo').onclick=()=>{demo=false;S=queue.reduce((x,j)=>apply(x,j.op),base||EMPTY);const m=mem.get('tasker-me');me=m=='a'||m=='b'?m:null;refresh()};
 /* ---- the living sky: one canvas behind every screen, with two stars for the two players ---- */
@@ -803,8 +875,9 @@ setInterval(()=>{const e=document.querySelector('#main .say');if(!e||document.hi
 /* what the other player just did, as it happens */
 function news(was){
  if(!was||!base||!me||!S.game||$('app').hidden)return;const o=oth(me),n=name(o);
+ for(const x of Object.values(base.series||{}))if(!was.series?.[x.id]&&x.by==o){toast(`${n} set a repeating task: ${x.title}`);shoot();return}
  for(const q of Object.values(base.quests||{})){const p=was.quests?.[q.id];
-  const m=!p?q.by==o&&`${n} just sent a task: ${q.title}`:p.status!=q.status&&(q.status=='done'&&q.doneBy==o?`${n} just finished "${q.title}"`:q.status=='rated'&&rater(q)==o?`${n} just rated "${q.title}"`:q.status=='declined'&&q.declinedBy==o?`${n} declined "${q.title}"`:'');
+  const m=!p?!q.series&&q.by==o&&`${n} just sent a task: ${q.title}`:p.status!=q.status&&(q.status=='done'&&q.doneBy==o?`${n} just finished "${q.title}"`:q.status=='rated'&&rater(q)==o?`${n} just rated "${q.title}"`:q.status=='declined'&&q.declinedBy==o?`${n} declined "${q.title}"`:'');
   if(m){toast(m);shoot();life.shot();life.burst(innerWidth/2,innerHeight*.3,30);return}}}
 /* phones keep an app open for days, so it looks for a newer version and loads it when nothing is being typed */
 async function fresh(){
@@ -827,7 +900,7 @@ async function boot(d){
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>({me,tab,demo:demo?S:null,draft:$('quest').open?{id:cur,t:$('qTitle').value,w:document.querySelector('[name=who]:checked')?.value,d:$('qDue').value,c:getConds(),n:$('qNote').value,r:$('qRem').value}:null}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-setInterval(()=>{if(!document.querySelector('dialog[open]')&&!document.hidden)render()},60000);
+setInterval(()=>{if(!document.querySelector('dialog[open]')&&!document.hidden){render();keep()}},60000);
 }
 </script>
 </body>
