@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tasker for two</title>
-<meta name="claude:search" content="A two-player task game for a couple, as a dark night sky. Each partner sets tasks with a deadline, conditions and photos, and rates the other out of 10. Points fill an illustrated scene, with a new level as points add up, bonus points, sealed treats, badges and reminders. Similar to a habit game or shared to-do list.">
+<meta name="claude:search" content="A two-player task game for a couple, as a dark night sky. Each partner sets tasks with a deadline, conditions and photos, and rates the other out of 10. Points fill an illustrated scene, with a new level as points add up, bonus points, a wish at every level, badges and reminders. Similar to a habit game or shared to-do list.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="tick-180.png">
-<meta name="build" content="11">
+<meta name="build" content="12">
 <meta name="theme-color" content="#0a1a30">
 <meta name="apple-mobile-web-app-title" content="Tasker">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@500;600&display=swap">
@@ -27,7 +27,7 @@ button{cursor:pointer;min-height:44px;border:0;background:none;touch-action:mani
 .txt{color:var(--link);font-weight:600;padding:8px 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .small{font-size:14px;color:var(--soft)}
-.ring b,.av,.say,.tens span,#word,#got,.gift strong{font-variant-numeric:lining-nums}
+.ring b,.av,.say,.tens span,#word,.gift strong{font-variant-numeric:lining-nums}
 /* hero */
 #sky{position:relative;overflow:hidden;height:520px}
 #board{position:absolute;inset:0}#board svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -112,9 +112,7 @@ legend{padding:0;margin-bottom:8px}
 .won{position:absolute;inset:auto 16px calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:var(--card);border-radius:28px;padding:22px;text-align:center;animation:up .8s .9s cubic-bezier(.2,.9,.3,1) backwards}
 .won h2{font-size:52px;margin:0}.won p{margin:6px 0 14px}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
-.env{display:grid;gap:12px;margin:18px 0}.env button{background:var(--tint);border-radius:20px;padding:18px 8px;transition:transform .4s,opacity .4s}
-.env svg{width:100%;max-width:84px}.env .gone{opacity:.25}.env .hit{transform:translateY(-6px) scale(1.05);background:var(--tint2)}
-#pickD{text-align:center}#got{font:var(--say) 28px/1.2 var(--head),system-ui;min-height:2.4em;display:grid;place-items:center;overflow-wrap:anywhere}
+#wish .chips{margin:0 -24px 16px;padding:2px 24px}#wish .chip{background:var(--field)}.wish{border-color:#ffb58a66}.wish h3{font-size:24px;margin:4px 0 2px}
 .bit{position:absolute;top:-24px;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:4}
 #toast{position:fixed;inset:auto 16px 100px;margin:auto;max-width:420px;z-index:9;background:var(--act);color:var(--acti);border-radius:22px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
 #toast button{color:var(--b);font-weight:600}
@@ -214,7 +212,7 @@ main{background:linear-gradient(#0c1c2ce0,#0c1c2cc4 420px);box-shadow:inset 0 1p
 .card{transition:transform .2s}.card:active{transform:scale(.985)}
 .gift{position:relative;overflow:hidden}.gift::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#ffffff38 50%,#fff0 60%);transform:translateX(-100%);animation:sweep 3.600s ease-in-out infinite}@keyframes sweep{55%,100%{transform:translateX(100%)}}
 .gift>svg{animation:wig 3.600s ease-in-out infinite}@keyframes wig{0%,72%,100%{transform:none}76%{transform:rotate(-9deg) scale(1.08)}82%{transform:rotate(8deg) scale(1.08)}88%{transform:rotate(-5deg)}94%{transform:rotate(3deg)}}
-.env button:not(.hit):not(.gone){animation:bob 2.200s ease-in-out infinite alternate}.env button:nth-child(2){animation-delay:-.7s!important}.env button:nth-child(3){animation-delay:-1.500s!important}@keyframes bob{to{transform:translateY(-9px) rotate(2deg)}}
+#wish[open] h2{animation:lit .8s .1s backwards}
 .duo .av{animation:breathe 3s ease-in-out infinite alternate}.duo .av.b{animation-delay:-1.500s}@keyframes breathe{to{box-shadow:0 0 0 5px #ffb58a26,0 0 22px #ffb58a59}}
 .stop.far .num{animation:bob2 3s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.6s)}@keyframes bob2{to{transform:translateY(-6px)}}
 .spin{transform-origin:195px 176px;animation:spin 26s linear infinite}.spin.back{animation-duration:17s;animation-direction:reverse}@keyframes spin{to{transform:rotate(360deg)}}
@@ -252,7 +250,7 @@ dialog[open]:not(#quest):not(#level):not(#launch){animation:rise2 .42s cubic-bez
   <nav aria-label="Game"><div>
     <button data-tab="quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12l3 3 5-6"/></svg>Tasks</button>
     <button class="fab" data-act="new" aria-label="New task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button data-tab="rewards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM5.500 13h13v7h-13zM12 9v11M12 9C8 9 6.500 7 7.500 5S11 4.500 12 9c1-4.500 3.500-6 4.500-4S16 9 12 9z"/></svg>Treats</button>
+    <button data-tab="rewards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM5.500 13h13v7h-13zM12 9v11M12 9C8 9 6.500 7 7.500 5S11 4.500 12 9c1-4.500 3.500-6 4.500-4S16 9 12 9z"/></svg>Wishes</button>
     <button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C6 16 3.500 12.500 4 9c.5-4 6-5 8-1 2-4 7.500-3 8 1 .5 3.500-2 7-8 11z"/></svg>Us</button>
   </div></nav>
 </div>
@@ -301,10 +299,10 @@ dialog[open]:not(#quest):not(#level):not(#launch){animation:rise2 .42s cubic-bez
   <label class="f">Say something about it<textarea id="rNote" rows="2" maxlength="400"></textarea></label>
   <div class="row"><button class="btn">Give rating</button><button type="button" class="txt" id="back">Send back to redo</button><button type="button" class="txt" data-close>Later</button></div></form></dialog>
 
-<dialog id="prize"><form id="prizeF"><h2 id="zH"></h2><p style="margin-bottom:12px" id="zP"></p><label class="f">Treat<input id="zText" maxlength="100" required autocomplete="off" placeholder="Breakfast in bed"></label>
-  <div class="row"><button class="btn">Seal this treat</button><button type="button" class="txt" data-close>Cancel</button></div></form></dialog>
-
-<dialog id="pickD"></dialog>
+<dialog id="wish"><form id="wishF"><h2 id="wH" tabindex="-1" autofocus></h2><p style="margin-bottom:16px" id="wP"></p>
+  <label class="f">I want<textarea id="wText" rows="2" maxlength="200" required placeholder="Breakfast in bed"></textarea></label>
+  <div class="chips" id="wIdeas"></div>
+  <button class="btn wide" id="wGo"></button><button type="button" class="txt wide" data-close>Decide later</button></form></dialog>
 <dialog id="invite"><h2>Bring your partner in</h2><p id="invP"></p><label class="f" style="margin-top:12px">Invite link<input id="invL" readonly></label><p class="small" style="margin-bottom:14px">The link holds your game key, so send it only to your partner.</p>
   <div class="row"><button class="btn" id="invC">Copy link</button><button type="button" class="txt" data-close>Close</button></div></dialog>
 <dialog id="photo"><img id="photoI" alt="Task photo"><button class="btn" data-close>Close</button></dialog>
@@ -355,9 +353,9 @@ function cheer(){
  if(run==2||run==4)return'One more great score earns you a bonus';
  if(gap>0&&gap<60)return`${name(o)} is ${gap} point${gap>1?'s':''} ahead. Your move`;
  if(!mine.length)return`A quiet moment. Plan something good for ${name(o)}?`;
- return['Small things add up. Keep going','Make someone smile today',`A sealed treat waits for you at level ${L+1}`][new Date().getDate()%3]}
-const AHEAD=['','','Your first treat, chosen just for you','A new level and another surprise','Halfway to Legend. Brilliant going','You deserve something special by now','Champion. This one deserves a night out','One step from the top. Keep going','The top. Make it one to remember'];
-function ahead(l,L,n){return l==L+1?`Just ${start(l)-n} points away. You can do this`:AHEAD[l]||'Beyond Legend, and still going'}
+ return['Small things add up. Keep going','Make someone smile today',`At level ${L+1} you can ask ${name(o)} for anything`][new Date().getDate()%3]}
+const AHEAD=['','','Your first wish, anything you like','A new level and another wish','Halfway to Legend. Brilliant going','You deserve something special by now','Champion. This one deserves a night out','One step from the top. Keep going','The top. Make it one to remember'];
+function ahead(l,L,n){return l==L+1?`Just ${start(l)-n} points away. You can do this`:AHEAD[l]||'Beyond Legend, and still wishing'}
 /* ---- state ---- */
 let S={game:null,quests:{},treats:{},subs:{}},key=null,demo=false,me=null,tab='quests',cur=null,busy=false,loaded=0;
 const mem={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -555,14 +553,14 @@ function card(q){
  ${c.map((t,i)=>`<label class="cond"><input type="checkbox" data-i="${i}" id="c-${esc(q.id)}-${i}" ${tk.includes(i)?'checked':''} ${open&&mine?'':'disabled'}><span>${esc(t)}</span></label>`).join('')}
  ${q.status=='done'?strip(q.proof):''}${q.status=='done'&&q.doneNote?`<p class="quote">${esc(q.doneNote)}</p>`:''}<div class="row">${act}</div></article>`;
 }
-/* Tasks shows the constellation, Treats the road through the levels, Us both players' orbits */
+/* Tasks shows the constellation, Wishes the road through the levels, Us both players' orbits */
 function top(){
  const q=tab=='quests',A=$('alt');$('sky').dataset.tab=tab;$('board').hidden=$('plate').hidden=!q;A.hidden=q;if(q)return sky();
  const h=tab=='rewards'?road():orbit();if(A.dataset.k==h)return;A.dataset.k=h;A.innerHTML=h;const r=$('road');if(r)r.scrollLeft=r.querySelector('.here').offsetLeft-innerWidth/2+44}
 const dust=(seed,w=390,h=360)=>{const r=rnd(seed);return Array.from({length:70},()=>{const a=r();return`<circle cx="${f1(r()*w)}" cy="${f1(r()*h)}" r="${f1(.5+a*a*1.400)}" fill="#fff" opacity="${f1(.2+a*.5)}"/>`}).join('')};
 function road(){
- const s=stats(me),n=jar(me).length,o=oth(me),p=pct(s),a=Math.max(1,s.L-3),N=8,W=N*104,X=i=>52+i*104,Y=i=>i%2?52:118,wave=Array.from({length:N-1},(_,i)=>`C${X(i)+52} ${Y(i)} ${X(i)+52} ${Y(i+1)} ${X(i+1)} ${Y(i+1)}`).join('');
- return`<div class="cap"><h1>Treats</h1><p>${n?`${n} sealed for you by ${esc(name(o))}`:'Win a surprise at every level'}</p></div><div id="road" tabindex="0" role="img" aria-label="You are at level ${s.L}, ${need(s.L)-s.prog} points from level ${s.L+1}"><div style="width:${W}px"><svg viewBox="0 0 ${W} 190">${dust(41,W,190)}<path d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path class="go" pathLength="${(N-1)*100}" stroke-dasharray="${(s.L-a)*100+p} 9999" d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round"/>${calm?'':`<g><circle r="3.500" fill="#fff"/><circle r="9" fill="#ffe9cf" opacity=".3"/><animateMotion dur="14s" repeatCount="indefinite" path="M${X(0)} ${Y(0)}${wave}"/></g>`}</svg>${Array.from({length:N},(_,i)=>{const l=a+i;return`<div class="stop ${l==s.L?'here':l<s.L?'past':'far'}" style="left:${X(i)-44}px;top:${Y(i)-26}px;--i:${i}"><span class="num">${l}</span>${rank(l)}</div>`}).join('')}</div></div>`}
+ const s=stats(me),n=picks().length,o=oth(me),p=pct(s),a=Math.max(1,s.L-3),N=8,W=N*104,X=i=>52+i*104,Y=i=>i%2?52:118,wave=Array.from({length:N-1},(_,i)=>`C${X(i)+52} ${Y(i)} ${X(i)+52} ${Y(i+1)} ${X(i+1)} ${Y(i+1)}`).join('');
+ return`<div class="cap"><h1>Wishes</h1><p>${n?`You have ${n} wish${n>1?'es':''} to make`:`Every level, ask ${esc(name(o))} for anything`}</p></div><div id="road" tabindex="0" role="img" aria-label="You are at level ${s.L}, ${need(s.L)-s.prog} points from level ${s.L+1}"><div style="width:${W}px"><svg viewBox="0 0 ${W} 190">${dust(41,W,190)}<path d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path class="go" pathLength="${(N-1)*100}" stroke-dasharray="${(s.L-a)*100+p} 9999" d="M${X(0)} ${Y(0)}${wave}" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round"/>${calm?'':`<g><circle r="3.500" fill="#fff"/><circle r="9" fill="#ffe9cf" opacity=".3"/><animateMotion dur="14s" repeatCount="indefinite" path="M${X(0)} ${Y(0)}${wave}"/></g>`}</svg>${Array.from({length:N},(_,i)=>{const l=a+i;return`<div class="stop ${l==s.L?'here':l<s.L?'past':'far'}" style="left:${X(i)-44}px;top:${Y(i)-26}px;--i:${i}"><span class="num">${l}</span>${rank(l)}</div>`}).join('')}</div></div>`}
 function orbit(){
  const o=oth(me),a=stats(me),b=stats(o),pc=x=>Math.max(1,Math.min(100,pct(x))),dot=(r,s,p,c)=>`<g class="orb" style="--to:${f1(pc(s)*3.6)}deg"><circle cx="195" cy="${176-r}" r="17" fill="${c}"/><text x="195" y="${182-r}" text-anchor="middle" font-family="Marcellus,serif" font-size="17" fill="#0c1c2c" transform="rotate(${f1(-pc(s)*3.6)} 195 ${176-r})">${esc([...name(p)][0]?.toUpperCase()||'')}</text></g>`;
  const ringo=(r,s,c)=>`<circle cx="195" cy="176" r="${r}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.500"/><circle class="go" cx="195" cy="176" r="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc(s)} 200" transform="rotate(-90 195 176)"/>`;
@@ -584,7 +582,8 @@ function quests(o){
  const mine=open.filter(q=>inQ(q,me)),now=Date.now(),run=stats(me).run,goal=run<3?3:5*Math.floor(run/5)+5;
  const nud=mine.filter(q=>q.nudgeTo==me&&!q.nudgeSeen),rem=mine.filter(q=>q.due-now<q.rem*H&&!nud.includes(q));
  return(calm?`<div class="alert"><b>Your phone has Reduce Motion on</b>, so Tasker is standing still. <button data-act="motion" style="font-weight:600">Animate Tasker anyway</button></div>`:'')+(demo?'':!S.subs?.[dev]?(home&&canPush?`<div class="alert"><b>Turn on notifications</b> to hear about tasks, ratings and deadlines.<br><button class="btn" data-act="bell" style="margin:8px 0 4px">Turn on</button></div>`:canPush&&!/iPhone|iPad/.test(navigator.userAgent)?`<div class="alert">Want alerts here too? <button data-act="bell" style="font-weight:600">Turn on notifications</button></div>`:`<div class="alert"><b>Add Tasker to your Home Screen</b> for notifications. In Safari, tap Share, then Add to Home Screen. Open it from there and paste your game key. <button data-act="copykey" style="font-weight:600">Copy my key</button></div>`):'')
- +(picks().length?`<button class="gift" data-act="pick">${gift}<span><strong>Pick your level ${picks()[0]} treat</strong>A little something, chosen for you</span></button>`:'')
+ +(picks().length?`<button class="gift" data-act="wish">${gift}<span><strong>Make your level ${picks()[0]} wish</strong>Ask ${esc(name(o))} for anything you want</span></button>`:'')
+ +wishes(o).filter(t=>!t.doneAt).map(t=>wishCard(t)).join('')+wishes(me).filter(t=>t.doneAt&&!t.claimed).map(t=>wishCard(t)).join('')
  +(run?`<p class="quote" style="margin:0 0 14px"><b>${run} great rating${run>1?'s':''} in a row.</b> ${goal-run} more for +${goal==3?5:10} points.</p>`:'')
  +(wait.length?`<button class="gift" data-act="open">${gift}<span><strong>${wait.length>1?wait.length+' ratings from '+esc(name(o)):'A rating from '+esc(name(o))}</strong>Open it to collect your points</span></button>`:'')
  +nud.map(q=>`<div class="alert" data-q="${esc(q.id)}"><b>${esc(name(o))} sent a reminder</b> about "${esc(q.title)}". <button data-act="ok" style="font-weight:600">Got it</button></div>`).join('')
@@ -594,25 +593,25 @@ function quests(o){
  +(mine.length?sec('For you',mine):`<section><div class="empty"><h3>All done</h3><p>What could you two do next?</p><button class="btn" data-act="new">New task</button></div></section>`)
  +sec(`${esc(name(o))}'s list`,open.filter(q=>q.who==o))+sec('With your partner',qs.filter(q=>q.status=='done'&&q.doneBy==me))+repeats(o);
 }
-const treats=()=>Object.values(S.treats||{}),jar=p=>treats().filter(t=>t.for==p&&!t.level);
-function picks(){const L=stats(me).L,a=[];if(jar(me).length)for(let l=2;l<=L;l++)if(!treats().some(t=>t.for==me&&t.level==l))a.push(l);return a}
+/* wishes: whoever reaches a level asks for something in their own words, and the partner makes it happen.
+   One per level. Records from the earlier sealed treats have no wish flag; they are kept but not used. */
+const wishes=p=>Object.values(S.treats||{}).filter(t=>t.wish&&t.for==p).sort((x,y)=>x.level-y.level);
+function picks(){const L=stats(me).L,a=[];for(let l=2;l<=L;l++)if(!wishes(me).some(t=>t.level==l))a.push(l);return a}
+function wishCard(t){
+ const own=t.for==me,p=name(own?oth(me):t.for),b=(a,x,c='btn')=>`<button class="${c}" data-t="${esc(t.id)}" data-act="${a}">${x}</button>`;
+ return`<article class="card wish"><p class="small">${own?`Your level ${+t.level} wish`:`${esc(p)} reached level ${+t.level} and wants`}</p><h3>${esc(t.text)}</h3>${own?t.claimed?'<p class="small">Wish granted</p>':t.doneAt?`<p class="small">${esc(p)} says it is done. Did you get it?</p><div class="row">${b('wyes','Yes, I did')}${b('wno','Not yet','txt')}</div>`:`<p class="small">${esc(p)} is on it</p><div class="row">${b('wping','Remind','btn two')}${b('wedit','Change','txt')}</div>`:t.claimed?'<p class="small">You made it happen</p>':t.doneAt?`<p class="small">Waiting for ${esc(p)} to confirm</p>`:`<div class="row">${b('wdone','I did it')}</div>`}</article>`}
 function rewards(){
- const o=oth(me),L=stats(me).L,n=jar(me).length,mine=jar(o),owed=treats().filter(t=>t.for==o&&t.level&&!t.claimed),todo=picks();let h='';
- for(let l=2;l<=Math.max(8,L+3);l++){const t=treats().find(x=>x.for==me&&x.level==l),got=l<=L;
-  h+=`<div class="step ${got?'got':l==L+1?'nextup':'far'}">${medal(l)}<div><h3>Level ${l}, ${rank(l)}</h3><p>${t?esc(t.text):got?(n?'You earned this. Your treat is ready to open':`You earned this. Ask ${esc(name(o))} to add a treat for you`):ahead(l,L,pts(me))}</p>${t?(t.claimed?'<span class="small">Enjoyed together</span>':`<button class="btn" data-t="${esc(t.id)}" data-act="claim" style="margin:6px 0">Enjoyed</button>`):todo[0]==l?'<button class="btn" data-act="pick" style="margin:6px 0">Pick a treat</button>':''}</div></div>`}
- return`<section><button class="btn wide" data-act="prize">Seal a treat for ${esc(name(o))}</button><p style="margin-top:14px">${n?`${esc(name(o))} has sealed <b>${n} treat${n>1?'s':''}</b> for you. You pick one at each new level, and only then see what it is.`:`No treats for you yet. A little hint to ${esc(name(o))} might help.`}</p></section>
- ${owed.length?`<section><h2>You owe ${esc(name(o))}</h2>${owed.map(t=>`<div class="card"><h3>${esc(t.text)}</h3><p class="small">Won at level ${+t.level}</p></div>`).join('')}</section>`:''}
- <section><h2>Sealed for ${esc(name(o))}</h2>${mine.length?mine.map(t=>`<div class="hist" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>${esc(t.text)}</span><button class="txt" data-t="${esc(t.id)}" data-act="untreat">Remove</button></div>`).join(''):`<div class="empty"><p>What would make ${esc(name(o))} smile? Add three or more, so there is a real choice.</p></div>`}</section>
- <section><h2>Levels ahead</h2>${h}</section>`;
+ const o=oth(me),L=stats(me).L,todo=picks(),his=wishes(o),open=his.filter(t=>!t.claimed),old=his.filter(t=>t.claimed).reverse();let h='';
+ for(let l=2;l<=Math.max(8,L+3);l++){const t=wishes(me).find(x=>x.level==l),got=l<=L;
+  h+=t?`<div class="step got">${medal(l)}<div>${wishCard(t)}</div></div>`:`<div class="step ${got?'got':l==L+1?'nextup':'far'}">${medal(l)}<div><h3>Level ${l}, ${rank(l)}</h3><p>${got?'You earned a wish. What would you like?':ahead(l,L,pts(me))}</p>${todo[0]==l?'<button class="btn" data-act="wish" style="margin:6px 0">Make your wish</button>':''}</div></div>`}
+ return`<section><h2>${esc(name(o))}'s wishes</h2>${open.length?open.map(wishCard).join(''):`<div class="empty"><p>Nothing to do right now. When ${esc(name(o))} reaches a level, the wish shows up here for you.</p></div>`}</section>
+ <section><h2>Your levels</h2>${h}</section>${old.length?`<section><h2>Wishes you granted</h2>${old.map(t=>`<div class="hist"><span class="num">${+t.level}</span><div><b>${esc(t.text)}</b><div class="small">Level ${+t.level}</div></div></div>`).join('')}</section>`:''}`;
 }
-function pick(){
- const l=picks()[0];if(!l)return;const who=me,D=$('pickD'),a=[...jar(me)].sort(()=>Math.random()-.5).slice(0,3);
- D.innerHTML=`<h2>Level ${l} treat</h2><p>Pick an envelope. The others stay sealed for next time.</p><div class="env" style="grid-template-columns:repeat(${a.length},minmax(0,${a.length>1?'1fr':'130px'}));justify-content:center">${a.map((_,i)=>`<button data-n="${i}" aria-label="Envelope ${i+1}">${gift}</button>`).join('')}</div><div id="got" aria-live="polite"></div><button class="txt" data-close>Decide later</button>`;
- D.showModal();let took=false;
- D.querySelector('.env').onclick=async e=>{const b=e.target.closest('[data-n]');if(!b||took)return;took=true;const t=a[b.dataset.n];
-  D.querySelectorAll('.env button').forEach(x=>x.classList.add(x==b?'hit':'gone'));$('got').textContent=t.text;confetti(D,60);D.querySelector('[data-close]').textContent='Close';
-  if(await write('treats',t.id,{level:l,wonAt:Date.now()},'update'))tell(oth(who),`${name(who)} picked a treat`,t.text)};
-}
+let wl=0;const WISH=['Breakfast in bed','Dinner outside','A long massage','I choose the movie','A day off from chores','A surprise date'];
+$('wIdeas').innerHTML=WISH.map(w=>`<button type="button" class="chip" data-wi>${w}</button>`).join('');
+$('wIdeas').onclick=e=>{const b=e.target.closest('[data-wi]');if(b)$('wText').value=b.textContent};
+function pick(t){
+ wl=t?t.level:picks()[0];if(!wl)return;const o=name(oth(me));$('wH').textContent=t?'Change your wish':`Level ${wl}: what do you want?`;$('wP').textContent=`Ask for anything. ${o} will make it happen.`;$('wText').value=t?.text||'';$('wGo').textContent=t?'Save my wish':`Ask ${o}`;$('wish').showModal()}
 function log(o){
  const s=stats(me),hs=shown(me),day=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'}),all=[...hs.map(q=>({q,t:q.ratedAt})),...s.lost.filter(x=>!hs.includes(x.q)).map(x=>({q:x.q,x,t:x.at}))].sort((a,b)=>b.t-a.t);
  return`<section><h2>${esc(name(me))}, so far</h2><div class="stats">${[[num(s.sum),'points in all'],[s.n?(s.rates/s.n).toFixed(1):'–','average rating'],[s.bonus,'bonus points'],[s.run,'great ratings in a row']].map(([n,t])=>`<div><span class="num">${n}</span>${t}</div>`).join('')}</div></section>
@@ -623,7 +622,7 @@ function log(o){
  <div class="row"><button class="txt" data-act="names" style="margin-left:-10px">Change player names</button>${demo?'':'<button class="txt" data-act="invite">Invite your partner</button><button class="txt" data-act="bell">Set up notifications again</button>'}</div>`;
 }
 /* ---- celebrations ---- */
-function confetti(el,n=70){if(calm||!el.animate)return;for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit';b.style.left=Math.random()*100+'%';b.style.background=BITS[i%4];el.append(b);
+function confetti(el,n=70){if(calm||!el.animate)return;for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit';if(el==document.body)b.style.position='fixed';b.style.left=Math.random()*100+'%';b.style.background=BITS[i%4];el.append(b);
  b.animate([{transform:'none'},{transform:`translate(${Math.random()*160-80}px,${innerHeight+60}px) rotate(${Math.random()*500}deg)`}],{duration:3800+Math.random()*3000,delay:Math.random()*700,easing:'cubic-bezier(.2,.5,.6,1)',fill:'backwards'}).onfinish=()=>b.remove()}}
 /* finishing a task: a star is charged, shot into the sky, and bursts into a tick */
 const TICK=[[-62,2],[-41,23],[-20,44],[2,19],[24,-6],[46,-31],[70,-58]];
@@ -679,7 +678,7 @@ function reveal(){
 }
 function levelUp(l,left,p){
  const D=$('level');
- D.innerHTML=back(l)+`<div class="won"><h2>Level ${l}</h2><p>${l<=8?`You are now: <b>${rank(l)}</b>.`:'Still a Legend.'} ${left>0?`${left} point${left>1?'s':''} carried over.`:''}</p><button class="btn">${jar(p).length?'Pick your treat':'Keep going'}</button></div>`;
+ D.innerHTML=back(l)+`<div class="won"><h2>Level ${l}</h2><p>${l<=8?`You are now: <b>${rank(l)}</b>.`:'Still a Legend.'} ${left>0?`${left} point${left>1?'s':''} carried over.`:''}</p><button class="btn">Make your wish</button></div>`;
  D.showModal();confetti(D,60);D.onclose=()=>{D.onclose=null;if(me==p)pick()};D.querySelector('.btn').onclick=()=>D.close();tell(oth(p),`${name(p)} reached level ${l}`,l<=8?`New title: ${rank(l)}.`:'Still a Legend.');
 }
 const T=$('toast');document.addEventListener('close',()=>{if(!document.body.contains(T)||T.closest('dialog:not([open])'))document.body.append(T)},true);
@@ -757,7 +756,9 @@ form('rateF',async()=>{const q=S.quests[cur],r=+document.querySelector('[name=sc
  if(ok)tell(oth(me),'A rating is in',`Open Tasker to see what you got for "${q.title}".`,cur);
  if(ok)toast(q.who=='both'?'Rated. You both earned it, so open yours too.':`Rated. ${name(q.doneBy)} gets ${r} point${r>1?'s':''}.`);return ok});
 $('back').onclick=async()=>{const q=S.quests[cur];if(await write('quests',cur,{status:'open',okd:!!q.okd||onTime(q),backNote:$('rNote').value.trim()||'Have another go.',doneBy:null,doneAt:null},'update')){tell(oth(me),'Sent back for another go',q.title,cur);$('rate').close()}};
-form('prizeF',async()=>{const text=$('zText').value.trim(),id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!text)return false;return write('treats',id,{id,for:oth(me),by:me,text,at:Date.now()},'set')});
+form('wishF',async()=>{const text=$('wText').value.trim(),l=wl,id=`w-${me}-${l}`,was=S.treats?.[id];if(!text)return false;
+ const ok=await write('treats',id,{id,wish:true,for:me,level:l,text,at:was?.at||Date.now()},'set');
+ if(ok){shoot();life.burst(innerWidth/2,innerHeight*.3,40);toast(`${name(oth(me))} knows what you want.`);tell(oth(me),`${name(me)} reached level ${l} and has a wish`,text,id)}return ok});
 $('names').addEventListener('close',()=>{if(!demo)refresh()});
 form('namesF',async()=>{const a=$('nA').value.trim(),b=$('nB').value.trim();if(!a||!b)return false;
  const v=S.game?(me=='a'?{a,b}:{a:b,b:a}):{a,b};const fresh=!S.game;if(fresh){me='a';mem.set('tasker-me',me)}
@@ -791,10 +792,12 @@ document.addEventListener('click',e=>{
  case'spause':{const x=S.series[sid];return write('series',sid,{s:{...x,paused:!x.paused},now:Date.now()},'plan').then(k=>k&&toast(x.paused?'Running again.':'Paused. Nothing is due until you resume it.'))}
  case'sstop':{const x=S.series[sid];return write('series',sid,{s:null,now:Date.now()},'plan').then(k=>k&&toast('Stopped. Points already earned stay.','Undo',()=>write('series',sid,{s:x,now:Date.now()},'plan')))}
  case'del':return write('quests',id,null,'del').then(k=>k&&toast('Task deleted.','Undo',()=>write('quests',id,q,'set')));
- case'prize':$('zH').textContent='A treat for '+name(oth(me));$('zP').textContent=`${name(oth(me))} sees it only after picking it at a new level.`;$('zText').value='';return $('prize').showModal();
- case'pick':return pick();
- case'claim':confetti(document.body,50);return write('treats',d.t,{claimed:Date.now()},'update');
- case'untreat':{const x=S.treats[d.t];return write('treats',d.t,null,'del').then(k=>k&&toast('Treat removed.','Undo',()=>write('treats',d.t,x,'set')))}
+ case'wish':return pick();
+ case'wedit':return pick(S.treats[d.t]);
+ case'wdone':{const x=S.treats[d.t];return write('treats',d.t,{doneAt:Date.now()},'update').then(k=>{if(k){confetti(document.body,50);toast(`Lovely. ${name(x.for)} will confirm it.`);tell(x.for,`${name(me)} granted your wish`,`${x.text}. Open Tasker to confirm.`,d.t)}})}
+ case'wyes':{const x=S.treats[d.t];return write('treats',d.t,{claimed:Date.now()},'update').then(k=>{if(k){confetti(document.body,70);toast('Wish granted.');tell(oth(me),`${name(me)} loved it`,x.text,d.t)}})}
+ case'wno':{const x=S.treats[d.t];return write('treats',d.t,{doneAt:null},'update').then(k=>k&&tell(oth(me),`${name(me)} is still waiting`,x.text,d.t))}
+ case'wping':{const x=S.treats[d.t];if(Date.now()-(x.pingAt||0)<6e5)return toast('You sent one a moment ago. Give it ten minutes.');return write('treats',d.t,{pingAt:Date.now()},'update').then(k=>{if(k){toast('Reminder sent.');tell(oth(me),`${name(me)} is waiting for a wish`,x.text,d.t)}})}
  case'motion':mem.set('tasker-motion','on');return location.reload();
  case'bell':return canPush?bell():toast('Open Tasker from your Home Screen first.');
  case'copykey':return navigator.clipboard.writeText(key).then(()=>toast('Key copied.'),()=>toast('Copy did not work. Use the invite link in the Us tab.'));
@@ -818,7 +821,7 @@ function sample(){
  o('Choose a new lamp','b','a',50,['Fits the corner']);
  o('Return the library books','a','b',-3,[]);
  o('Tidy the balcony','b','a',5,['Sweep the floor','Old pots gone'],{status:'done',doneBy:'b',doneAt:n-H,ticks:[0,1],doneNote:'I even wiped the railing.'});
- return{series:{w1:{id:'w1',title:'Evening walk, phones at home',who:'both',by:'b',conds:['At least 20 minutes'],note:'',imgs:[],rem:1,pen:PEN,at:n,tz:TZ,rule:{k:'days',d:[1,3,5],t:'19:00'}}},game:{a:'Sam',b:'Alex'},quests:qs,treats:Object.fromEntries([['a','A full evening of your pick, no complaints'],['a','Dinner out, my treat'],['a','One free pass on the dishes'],['a','Shoulder massage'],['b','Saturday lie-in'],['b','Coffee in bed for a week']].map(([f,text],i)=>['t'+i,{id:'t'+i,for:f,by:oth(f),text}]).concat([['u1',{id:'u1',for:'a',by:'b',text:'Breakfast at our café',level:2,wonAt:n,claimed:n}],['u2',{id:'u2',for:'a',by:'b',text:'You choose the film',level:3,wonAt:n,claimed:n}],['u3',{id:'u3',for:'b',by:'a',text:'A long drive, my playlist off',level:2,wonAt:n,claimed:n}]]))};
+ return{series:{w1:{id:'w1',title:'Evening walk, phones at home',who:'both',by:'b',conds:['At least 20 minutes'],note:'',imgs:[],rem:1,pen:PEN,at:n,tz:TZ,rule:{k:'days',d:[1,3,5],t:'19:00'}}},game:{a:'Sam',b:'Alex'},quests:qs,treats:Object.fromEntries([['a',2,'Breakfast at our café',1],['a',3,'I choose the film tonight',1],['b',2,'A long drive, my playlist on',1],['b',3,'Saturday lie-in with coffee',0]].map(([f,level,text,c])=>['w-'+f+'-'+level,{id:'w-'+f+'-'+level,wish:true,for:f,level,text,at:n,...(c?{doneAt:n,claimed:n}:{})}]))};
 }
 function startDemo(s){demo=true;S=roll(s||sample(),Date.now());me=me&&s?me:'a';tab='quests';enter();enterFx()}
 $('tryDemo').onclick=()=>startDemo();
@@ -876,6 +879,7 @@ setInterval(()=>{const e=document.querySelector('#main .say');if(!e||document.hi
 function news(was){
  if(!was||!base||!me||!S.game||$('app').hidden)return;const o=oth(me),n=name(o);
  for(const x of Object.values(base.series||{}))if(!was.series?.[x.id]&&x.by==o){toast(`${n} set a repeating task: ${x.title}`);shoot();return}
+ for(const t of Object.values(base.treats||{})){const p=was.treats?.[t.id],m=t.wish&&(t.for==o?!p?`${n} has a wish: ${t.text}`:t.claimed&&!p.claimed?`${n} got the wish: ${t.text}`:'':t.doneAt&&!p?.doneAt?`${n} granted your wish`:'');if(m){toast(m);shoot();life.burst(innerWidth/2,innerHeight*.3,30);return}}
  for(const q of Object.values(base.quests||{})){const p=was.quests?.[q.id];
   const m=!p?!q.series&&q.by==o&&`${n} just sent a task: ${q.title}`:p.status!=q.status&&(q.status=='done'&&q.doneBy==o?`${n} just finished "${q.title}"`:q.status=='rated'&&rater(q)==o?`${n} just rated "${q.title}"`:q.status=='declined'&&q.declinedBy==o?`${n} declined "${q.title}"`:'');
   if(m){toast(m);shoot();life.shot();life.burst(innerWidth/2,innerHeight*.3,30);return}}}

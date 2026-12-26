@@ -1,5 +1,5 @@
 // Notifications, and a saved copy of the app so it opens without a connection.
-const CACHE = 'tasker-11', SHELL = ['./', 'manifest.webmanifest', 'tick-180.png', 'tick-512.png'];
+const CACHE = 'tasker-12', SHELL = ['./', 'manifest.webmanifest', 'tick-180.png', 'tick-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
