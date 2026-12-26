@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A two-player task game for a couple, as a dark night sky. Each partner sets tasks with a deadline, conditions and photos, and rates the other out of 10. Points fill an illustrated scene, with a new level as points add up, bonus points, a wish at every level, badges and reminders. Similar to a habit game or shared to-do list.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="tick-180.png">
-<meta name="build" content="13">
+<meta name="build" content="14">
 <meta name="theme-color" content="#0a1a30">
 <meta name="apple-mobile-web-app-title" content="Tasker">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@500;600&display=swap">
@@ -168,7 +168,7 @@ main.in>*,main.in section>*{animation:rise .55s cubic-bezier(.2,.8,.3,1) backwar
 .opt{position:relative;display:block}.opt b{position:absolute;inset:0;display:grid;place-items:center end;color:var(--link);background:var(--card);pointer-events:none}
 /* status */
 .state{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border-radius:24px;padding:4px;margin-top:14px}.state::before{content:"";position:absolute;inset:4px auto 4px calc(4px + (100% - 8px)/3*var(--s));width:calc((100% - 8px)/3);border-radius:20px;background:#ffffff1f;transition:left .4s}.state button{position:relative;min-height:40px;padding:0 4px;font-size:14px;font-weight:600;color:var(--soft)}.state [aria-pressed=true]{color:var(--ink)}
-.chip2{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#9fd3e0;margin-top:6px}.chip2 i{width:9px;height:9px;border-radius:50%;background:#9fd3e0;animation:beat2 1.100s ease-in-out infinite alternate}@keyframes beat2{to{transform:scale(1.500);opacity:.5}}.hold b{color:#ffb58a}
+.chip2{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#9fd3e0;margin-top:6px}.chip2 i{width:9px;height:9px;border-radius:50%;background:#9fd3e0;animation:beat2 1.100s ease-in-out infinite alternate}@keyframes beat2{to{transform:scale(1.500);opacity:.5}}.hold b{color:#ffb58a}.tick.still{color:var(--soft)}
 /* months */
 .stand{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;margin-top:14px}.stand .av{margin:0}.stand .num{font-size:30px}.stand i{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}.stand u{display:block;height:100%;border-radius:5px;background:var(--pa)}.stand u.b{background:var(--pb)}.month>.small{margin-top:14px}#level .won .stand+p{margin-top:16px}#level .won h2{font-size:36px}
 /* new task */
@@ -373,6 +373,9 @@ const inQ=(q,p)=>q.who==p||q.who=='both',rater=q=>oth(q.doneBy);
 const rated=p=>list().filter(q=>q.status=='rated'&&inQ(q,p)).sort((x,y)=>x.ratedAt-y.ratedAt);
 const shown=p=>rated(p).filter(q=>p!=me||q['seen_'+p]);
 /* minus points: once per task, for declining it or letting its deadline pass. Tasks from before this rule carry no q.pen. */
+/* on hold stops the clock: the time left is kept in q.holdLeft and the deadline moves far away, which also keeps reminders quiet.
+   A deadline that had already passed stays passed. */
+const FAR=Date.UTC(2100,0,1),held=q=>q.status=='open'&&q.holdLeft!=null,pause=(q,t=Date.now())=>held(q)?{}:q.due>t?{holdLeft:q.due-t,due:FAR}:{},unpause=q=>held(q)?{due:Date.now()+q.holdLeft,holdLeft:null}:{};
 const PEN=5,isLate=q=>!q.okd&&q.status!='skipped'&&(q.doneAt||q.declinedAt||Date.now())>q.due;
 const pens=p=>list().filter(q=>q.pen&&inQ(q,p)).flatMap(q=>q.status=='declined'&&q.declinedBy==p?[{q,n:q.pen,at:q.declinedAt,why:'Declined'}]:isLate(q)?[{q,n:q.pen,at:q.due,why:'Deadline missed'}]:[]);
 /* bonuses: only for the person who did a task alone. Shared tasks earn no bonus and leave the streak as it is. */
@@ -427,21 +430,23 @@ function roll(st,now){
 /* a new, changed, paused or stopped repeat replaces its coming turns; past ones stay as they were */
 function plan(st,id,s,now){
  const series={...st.series},quests={...st.quests},old={};if(s)series[id]=s;else delete series[id];
- for(const q of Object.values(quests))if(q.series==id&&q.status=='open'&&q.due>now){old[q.id]=q;delete quests[q.id]}
+ for(const q of Object.values(quests))if(q.series==id&&q.status=='open'&&q.due>now&&(!s||s.paused||q.holdLeft==null)){old[q.id]=q;delete quests[q.id]}
  const n=roll({...st,series,quests},now);for(const k in old){const q=n.quests[k];if(q&&q.conds.join('\n')==(old[k].conds||[]).join('\n'))n.quests[k]={...q,at:old[k].at,ticks:old[k].ticks,...(old[k].prog?{prog:old[k].prog,progAt:old[k].progAt,progBy:old[k].progBy,holdNote:old[k].holdNote||null}:{})}}
  return n}
 /* one turn is on the list at a time: the next opens when the one before is over */
-const twins=q=>list().filter(x=>x.series==q.series&&x.id!=q.id),graceEnd=q=>{const n=Math.min(...twins(q).filter(x=>x.due>q.due).map(x=>x.due));return q.due+Math.min(DAY,(n-q.due)/2)};
+const twins=q=>list().filter(x=>x.series==q.series&&x.id!=q.id),graceEnd=q=>{const n=Math.min(...twins(q).filter(x=>x.due>q.due&&!held(x)).map(x=>x.due));return q.due+Math.min(DAY,(n-q.due)/2)};
 const current=q=>{if(!q.series||q.status!='open')return true;const now=Date.now();return now>q.due?now<graceEnd(q):now>=q.at&&!twins(q).some(x=>x.status=='open'&&x.due<now&&now<graceEnd(x))};
 const clock=t=>new Date(2000,0,1,...t.split(':')).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),dayName=t=>new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 function says(r){
  const D=[1,2,3,4,5,6,0].filter(d=>r.d?.includes(d)).map(d=>DN[d]),k=r.d?[...r.d].sort().join(''):'',n=r.from?+r.from.slice(8):0,th=n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th';
  return(r.k=='two'?`Every 2 weeks on ${DN[new Date(dn(r.from)*DAY).getUTCDay()]}`:r.k=='month'?`Monthly on the ${n}${th}`:k=='0123456'?'Every day':k=='12345'?'Every weekday':'Every '+(D.length>1?D.slice(0,-1).join(', ')+' and '+D.at(-1):D[0]))+` at ${clock(r.t)}`+(r.until?`, until ${dayName(dn(r.until)*DAY+12*H)}`:'')}
 /* this runs after every sync */
-function keep(){if(!S.game||!me||(!demo&&(!loaded||offline||working||queue.length)))return;const now=Date.now();if(roll(S,now)!==S)write('series','',{now},'roll')}
+function keep(){if(!S.game||!me||(!demo&&(!loaded||offline||working||queue.length)))return;
+ for(const q of list())if(q.status=='open'&&q.prog=='hold'&&q.holdLeft==null&&q.progAt<q.due)return write('quests',q.id,pause(q,q.progAt),'update');
+const now=Date.now();if(roll(S,now)!==S)write('series','',{now},'roll')}
 function repeats(o){
  const a=Object.values(S.series||{}).sort((x,y)=>x.at-y.at);if(!a.length)return'';
- return`<section><h2>Repeating</h2>${a.map(s=>{const n=list().filter(q=>q.series==s.id&&q.status=='open'&&q.due>Date.now()).sort((x,y)=>x.due-y.due)[0],own=s.by==me||s.who=='both';
+ return`<section><h2>Repeating</h2>${a.map(s=>{const n=list().filter(q=>q.series==s.id&&q.status=='open'&&q.due>Date.now()&&!held(q)).sort((x,y)=>x.due-y.due)[0],own=s.by==me||s.who=='both';
   return`<article class="card rep ${s.paused?'off':''}" data-s="${esc(s.id)}"><h3>${esc(s.title)}</h3><p class="rule1">${LOOP}${esc(says(s.rule))}</p><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${s.who!='b'?av('a','s'):''}${s.who!='a'?av('b','s'):''}</span>${s.who=='both'?'Both of you':`For ${s.who==me?'you':esc(name(s.who))}`}</span><span>${s.paused?'Paused':n?`Next: ${dayName(n.due)}`:'Finished'}</span></div>${own?`<div class="row"><button class="btn two" data-act="sedit">Edit</button><button class="txt" data-act="spause">${s.paused?'Resume':'Pause'}</button><button class="txt" data-act="sstop">Stop</button></div>`:''}</article>`}).join('')}</section>`}
 const LOOP='<svg class="loop" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 0 1 12-4.500L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.500L5 15M5 20v-5h5"/></svg>';
 /* ---- storage: one JSON file in a private GitHub repository ---- */
@@ -543,8 +548,8 @@ function startUI(msg){
 }
 const enterFx=()=>{const M=$('main');M.classList.remove('in');void M.offsetWidth;M.classList.add('in');setTimeout(()=>M.classList.remove('in'),1100)};
 function enter(){const fresh=$('app').hidden;if($('app').hidden)setTimeout(()=>scrollTo(0,0));$('start').hidden=true;$('app').hidden=false;$('demoBar').hidden=!demo;render();if(fresh)enterFx();setTimeout(recap,900)}
-function due(q){const d=q.due-Date.now(),a=Math.abs(d),[n,u]=a<H?[Math.max(1,Math.round(a/6e4)),'min']:a<48*H?[Math.round(a/H),'hours']:[Math.round(a/24/H),'days'],
- f=d<0?1:Math.max(.03,Math.min(1,d/Math.max(q.due-(q.at||q.due-7*24*H),H))),c=182.2;
+function due(q){const d=held(q)?q.holdLeft:q.due-Date.now(),a=Math.abs(d),[n,u]=a<H?[Math.max(1,Math.round(a/6e4)),'min']:a<48*H?[Math.round(a/H),'hours']:[Math.round(a/24/H),'days'],
+ f=d<0?1:Math.max(.03,Math.min(1,d/Math.max(held(q)?q.progAt+q.holdLeft-(q.at||0):q.due-(q.at||q.due-7*24*H),H))),c=182.2;
  return`<div class="ring ${d<0?'late':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--rt)" stroke-width="3"/><circle cx="32" cy="32" r="29" fill="none" stroke="${d<0?'var(--bad)':'var(--ra)'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f1(c*f)} ${c}"/></svg><b>${n}</b>${n==1&&u!='min'?u.slice(0,-1):u}</div>`}
 const num=n=>String(n).replace('-','\u2212');
 function sky(s=stats(me)){
@@ -565,7 +570,7 @@ function card(q){
  if(open&&q.series&&q.by==me)act+=`<button class="txt" data-act="skip">Skip this one</button>`;
  else if(open&&q.by==me)act+=`<button class="txt" data-act="edit">Edit</button><button class="txt" data-act="del">Delete</button>`;
  if(q.status=='done'&&q.doneBy==me)act+=`<span class="small">${esc(name(rater(q)))} is choosing your score</span><button class="txt" data-act="undo">Not done after all</button>`;
- return`<article class="card ${open&&q.due<Date.now()?'over':''}" data-q="${esc(q.id)}"><div class="top2"><div><h3>${esc(q.title)}</h3><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${q.who!='b'?av('a','s'):''}${q.who!='a'?av('b','s'):''}</span>${who}</span>${open?`<span class="tick" data-due="${+q.due}">${left(q.due-Date.now())}</span>`:''}<span>${new Date(q.due).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div></div>${open?due(q):`<div class="ring"><b>${onTime(q)?'Done':'Late'}</b>${onTime(q)?'on time':'but done'}</div>`}</div>
+ return`<article class="card ${open&&q.due<Date.now()?'over':''}" data-q="${esc(q.id)}"><div class="top2"><div><h3>${esc(q.title)}</h3><div class="meta"><span class="who"><span style="display:flex;padding-right:8px">${q.who!='b'?av('a','s'):''}${q.who!='a'?av('b','s'):''}</span>${who}</span>${held(q)?`<span class="tick still">Paused, ${left(q.holdLeft)}</span>`:open?`<span class="tick" data-due="${+q.due}">${left(q.due-Date.now())}</span>`:''}${held(q)?'':`<span>${new Date(q.due).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>`}</div></div>${open?due(q):`<div class="ring"><b>${onTime(q)?'Done':'Late'}</b>${onTime(q)?'on time':'but done'}</div>`}</div>
  ${open&&!mine&&q.prog=='doing'?`<p class="chip2"><i></i>In progress</p>`:''}${open&&q.prog=='hold'?`<p class="quote hold"><b>On hold${q.progBy&&q.who=='both'?' by '+esc(name(q.progBy)):''}, ${new Date(q.progAt).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}.</b> ${esc(q.holdNote)}</p>`:''}${q.series&&S.series?.[q.series]?`<p class="rule1">${LOOP}${esc(says(S.series[q.series].rule))}</p>`:''}${q.note?`<p>${esc(q.note)}</p>`:''}${strip(q.imgs)}${open&&q.backNote!=null?`<p class="quote"><b>Sent back.</b> ${esc(q.backNote)}</p>`:''}${open&&mine&&q.pen&&isLate(q)?`<p class="cost"><span class="num">\u2212${q.pen}</span>Deadline missed. Finish it now and still earn your rating.</p>`:''}
  ${c.map((t,i)=>`<label class="cond"><input type="checkbox" data-i="${i}" id="c-${esc(q.id)}-${i}" ${tk.includes(i)?'checked':''} ${open&&mine?'':'disabled'}><span>${esc(t)}</span></label>`).join('')}
  ${q.status=='done'?strip(q.proof):''}${q.status=='done'&&q.doneNote?`<p class="quote">${esc(q.doneNote)}</p>`:''}${open&&mine?`<div class="state" role="group" aria-label="Status" style="--s:${q.prog=='hold'?2:q.prog=='doing'?1:0}">${[['','To do'],['doing','In progress'],['hold','On hold']].map(([k,t])=>`<button data-act="state" data-k="${k}" aria-pressed="${(q.prog||'')==k}">${t}</button>`).join('')}</div>`:''}<div class="row">${act}</div></article>`;
@@ -646,7 +651,7 @@ function log(o){
  const s=stats(me),e=ever(me),hs=shown(me),day=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'}),all=[...hs.map(q=>({q,t:q.ratedAt})),...e.lost.filter(x=>!hs.includes(x.q)).map(x=>({q:x.q,x,t:x.at}))].sort((a,b)=>b.t-a.t);
  return`<section><h2>${esc(name(me))} in ${mname(month())}</h2><div class="stats">${[[num(s.sum),'points'],[s.n?(s.rates/s.n).toFixed(1):'–','average rating'],[s.bonus,'bonus points'],[s.run,'great ratings in a row']].map(([n,t])=>`<div><span class="num">${n}</span>${t}</div>`).join('')}</div></section>
  ${past()}
- <section><h2>How points work</h2><p style="margin-bottom:12px">You get your rating as points. These bonuses go to whoever did the task alone. Shared tasks give you both the rating, with no bonus. A task costs points only once, and a level you have reached is yours until the month ends. On the 1st, points and levels start again for both of you.</p>${[['+5','A perfect 10'],['+5','3 ratings of 8 or more in a row'],['+10','5 in a row, and again at every 5 after that'],['+2','On time with every condition met'],['+3','Comeback: 8 or more, right after a rating below 5'],['\u2212'+PEN,'Declining a task'],['\u2212'+PEN,'Missing a deadline. Finish it late and you still earn the rating']].map(([n,t])=>`<div class="rule"><span class="num ${n[0]=='+'?'':'late'}">${n}</span>${t}</div>`).join('')}</section>
+ <section><h2>How points work</h2><p style="margin-bottom:12px">You get your rating as points. These bonuses go to whoever did the task alone. Shared tasks give you both the rating, with no bonus. A task costs points only once, and a level you have reached is yours until the month ends. On the 1st, points and levels start again for both of you.</p>${[['+5','A perfect 10'],['+5','3 ratings of 8 or more in a row'],['+10','5 in a row, and again at every 5 after that'],['+2','On time with every condition met'],['+3','Comeback: 8 or more, right after a rating below 5'],['\u2212'+PEN,'Declining a task'],['\u2212'+PEN,'Missing a deadline. Finish it late and you still earn the rating. On hold pauses the deadline']].map(([n,t])=>`<div class="rule"><span class="num ${n[0]=='+'?'':'late'}">${n}</span>${t}</div>`).join('')}</section>
  <section><h2>Points for each level</h2>${Array.from({length:7},(_,i)=>i+2).map(l=>`<div class="rule"><span class="num">${start(l)}</span><span>Level ${l}, ${rank(l)}${s.L>=l?'<br><span class="small">Reached</span>':''}</span></div>`).join('')}<p class="small" style="margin-top:10px">Points needed within the month. After Legend, a level takes ${need(8)} more points each time.</p></section>
  <section><h2>Badges</h2><div class="badges">${B.map(([t,n,d,f],i)=>`<div class="${f(e)?'':'no'}">${patch(t,PAT[i%3])}<b>${n}</b><br>${d}</div>`).join('')}</div></section>
  <section><h2>History</h2>${all.length?all.slice(0,60).map(({q,x})=>x?`<div class="hist"><span class="num late">\u2212${x.n}</span><div><b>${esc(q.title)}</b><div class="small">${x.why}, ${day(x.at)}</div></div></div>`:`<div class="hist"><span class="num">${q.rating}</span><div><b>${esc(q.title)}</b><div class="small">${q.who=='both'?'Together, ':''}${day(q.ratedAt)}, ${onTime(q)?'on time':'late'+(q.pen&&isLate(q)?` (\u2212${q.pen})`:'')}${e.by[q.id].length?'. Bonus +'+e.by[q.id].reduce((n,b)=>n+b[1],0):''}</div>${q.rateNote?`<p>${esc(q.rateNote)}</p>`:''}${strip([...(q.imgs||[]),...(q.proof||[])])}</div></div>`).join(''):'<p>Your first finished task will appear here.</p>'}</section>
@@ -748,7 +753,7 @@ $('qTime').oninput=$('qEnd').oninput=()=>fit();
 let again=null;$('quest').addEventListener('close',()=>again=null);
 function openQuest(q,v,imgs,series){
  cur=q?.id||null;curS=series?.id||null;setRule(series?.rule);$('qH').textContent=series?'Edit repeating task':q?'Edit task':'New task';
- v=v||{t:q?.title||'',w:q?.who||oth(me),d:loc(q?new Date(q.due):at(1,20)),c:q?.conds||[],n:q?.note||'',r:Math.round((q?.rem||24)*60)};
+ v=v||{t:q?.title||'',w:q?.who||oth(me),d:loc(q?new Date(held(q)?Date.now()+q.holdLeft:q.due):at(1,20)),c:q?.conds||[],n:q?.note||'',r:Math.round((q?.rem||24)*60)};
  $('qTitle').value=v.t;setWho(v.w);$('qDue').value=v.d;setConds(v.c);$('qNote').value=v.n;$('qRem').value=v.r;fit();startDraft('q',q?.imgs||imgs);$('quest').showModal();$('quest').querySelector('.body').scrollTop=0;if(!q&&!v.t&&matchMedia('(hover:hover)').matches)$('qTitle').focus();else document.activeElement.blur();
 }
 const form=(id,fn)=>$(id).onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;try{if(await fn()!==false)$(id).closest('dialog').close()}finally{if(b)b.disabled=false}};
@@ -770,20 +775,20 @@ form('questF',async()=>{
  if(rule){const was=S.series?.[curS],id=curS||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{due:_,...w}=v,now=Date.now();
   const s={...w,id,by:was?.by||me,at:was?.at||now,pen:PEN,rule,tz:TZ,...(was?.paused?{paused:true}:{})};
   const ok=await write('series',id,{s,now},'plan');if(ok){if(old)write('quests',cur,null,'del');if(redo)write('quests',redo,{declSeen:true},'update');if(!was)shoot();toast(was?'All coming turns are updated.':says(rule)+'.');if(!was)tell(oth(me),`A repeating task from ${name(me)}`,`${v.title}. ${says(rule)}.`,id)}return ok}
- if(old){const kept=(old.ticks||[]).map(i=>conds.indexOf(old.conds[i])).filter(i=>i>=0);return write('quests',cur,{...v,ticks:kept},'update')}
+ if(old){const kept=(old.ticks||[]).map(i=>conds.indexOf(old.conds[i])).filter(i=>i>=0);return write('quests',cur,{...v,...(held(old)?{due:FAR,holdLeft:due-Date.now()}:{}),ticks:kept},'update')}
  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const ok=await write('quests',id,{...v,id,by:me,status:'open',ticks:[],at:Date.now(),pen:PEN},'set');if(ok){shoot();toast(v.who=='both'?'You are both on it.':`Sent to ${name(oth(me))}.`);if(redo)write('quests',redo,{declSeen:true},'update');if(v.who!=me)tell(oth(me),`A new task from ${name(me)}`,v.title,id)}return ok});
 const SL=$('slide').querySelector('input'),slideTo=v=>{SL.value=v;$('slide').style.setProperty('--v',v/100)};
 SL.oninput=()=>slideTo(SL.value);
 SL.onchange=()=>{if(SL.value<92)return slideTo(0);slideTo(100);SL.disabled=true;$('doneF').requestSubmit()};
 form('doneF',async()=>{try{return await finish()}finally{SL.disabled=false;slideTo(0)}});
-async function finish(){const q=S.quests[cur],proof=await upload();if(!proof)return false;const ok=await write('quests',cur,{proof,status:'done',doneBy:me,doneAt:Date.now(),doneNote:$('dNote').value.trim(),backNote:null},'update');if(ok)tell(oth(me),`${name(me)} finished a task`,`${q.title}. Ready for your rating.`,cur);if(ok)launch({...q,doneAt:Date.now()});return ok}
+async function finish(){const q=S.quests[cur],proof=await upload();if(!proof)return false;const ok=await write('quests',cur,{proof,...unpause(q),status:'done',doneBy:me,doneAt:Date.now(),doneNote:$('dNote').value.trim(),backNote:null},'update');if(ok)tell(oth(me),`${name(me)} finished a task`,`${q.title}. Ready for your rating.`,cur);if(ok)launch({...q,...unpause(q),doneAt:Date.now()});return ok}
 const WORD=['','Not this time','Not quite','Needs a little work','Getting there','Good effort','Nicely done','Really good','Lovely','I loved it','Absolutely perfect'];
 $('tens').innerHTML=WORD.slice(1).map((w,i)=>`<label><input type="radio" name="score" value="${i+1}" aria-label="${i+1}, ${w}" required><span>${i+1}</span></label>`).join('');
 $('tens').onchange=e=>$('word').textContent=WORD[e.target.value];
-form('holdF',async()=>{const q=S.quests[cur],holdNote=$('hNote').value.trim();if(!holdNote)return false;const ok=await write('quests',cur,{prog:'hold',progAt:Date.now(),progBy:me,holdNote},'update');
+form('holdF',async()=>{const q=S.quests[cur],holdNote=$('hNote').value.trim();if(!holdNote)return false;const ok=await write('quests',cur,{prog:'hold',progAt:Date.now(),progBy:me,holdNote,...pause(q)},'update');
  if(ok){toast('On hold.');tell(oth(me),`${name(me)} put a task on hold`,`${q.title}: ${holdNote}`,cur)}return ok});
-form('denyF',async()=>{const q=S.quests[cur],n=q.pen&&!isLate(q)?q.pen:0,ok=await write('quests',cur,{status:'declined',declinedBy:me,declinedAt:Date.now(),declNote:$('nNote').value.trim()},'update');
+form('denyF',async()=>{const q=S.quests[cur],n=q.pen&&!isLate(q)?q.pen:0,ok=await write('quests',cur,{...unpause(q),status:'declined',declinedBy:me,declinedAt:Date.now(),declNote:$('nNote').value.trim()},'update');
  if(ok){tell(oth(me),`${name(me)} declined a task`,q.title,cur);if(n)drop(n);toast('Task declined.')}return ok});
 form('rateF',async()=>{const q=S.quests[cur],r=+document.querySelector('[name=score]:checked').value,ok=await write('quests',cur,{status:'rated',rating:r,rateNote:$('rNote').value.trim(),ratedAt:Date.now()},'update');
  if(ok)tell(oth(me),'A rating is in',`Open Tasker to see what you got for "${q.title}".`,cur);
@@ -812,8 +817,8 @@ document.addEventListener('click',e=>{
  case'open':return reveal();
  case'names':$('nA').value=name(me);$('nB').value=name(oth(me));return $('names').showModal();
  case'done':{cur=id;$('dH').textContent=q.title;slideTo(0);const left=(q.conds||[]).length-(q.ticks||[]).length;$('dNote').value='';startDraft('d',q.proof);$('dInfo').textContent=left>0?`${left} condition${left>1?'s are':' is'} still unticked. ${name(oth(me))} will see that.`:`${name(oth(me))} will rate it out of 10.`;return $('done').showModal()}
- case'state':{const k=d.k;if((q.prog||'')==k&&k!='hold')return;if(k=='hold'){cur=id;$('hNote').value=q.prog=='hold'?q.holdNote:'';$('hP').textContent=`${name(oth(me))} will see your reason. The deadline still counts.`;return $('hold').showModal()}
-  if(k){const b=t.getBoundingClientRect();spark(b.x+b.width/2,b.y+b.height/2)}return write('quests',id,{prog:k||null,progAt:Date.now(),progBy:me,holdNote:null},'update')}
+ case'state':{const k=d.k;if((q.prog||'')==k&&k!='hold')return;if(k=='hold'){cur=id;$('hNote').value=q.prog=='hold'?q.holdNote:'';$('hP').textContent=`${name(oth(me))} will see your reason. ${held(q)||q.due>Date.now()?'The deadline pauses until you resume.':'The deadline has already passed, so those points stay lost.'}`;return $('hold').showModal()}
+  if(k){const b=t.getBoundingClientRect();spark(b.x+b.width/2,b.y+b.height/2)}return write('quests',id,{prog:k||null,progAt:Date.now(),progBy:me,holdNote:null,...unpause(q)},'update').then(ok=>ok&&held(q)&&toast(`Running again, ${left(q.holdLeft)}.`))}
  case'deny':cur=id;$('nNote').value='';$('nP').textContent=(q.pen?isLate(q)?`The ${q.pen} points for the missed deadline stay lost, with nothing more on top. `:`You lose ${q.pen} points. `:'')+`${name(oth(me))} will see your reason.`;$('nGo').textContent=q.pen&&!isLate(q)?`Decline, \u2212${q.pen} points`:'Decline';return $('deny').showModal();
  case'again':again=id;return openQuest(null,{t:q.title,w:q.who,d:loc(at(1,20)),c:q.conds||[],n:q.note||'',r:Math.round((q.rem||24)*60)},q.imgs);
  case'declok':return write('quests',id,{declSeen:true},'update');
@@ -855,7 +860,7 @@ function sample(){
  const o=(title,who,by,h,conds,x={})=>{const id='s'+k++;qs[id]={id,title,who,by,status:'open',conds,ticks:[],rem:24,due:n+h*H,at:n,pen:PEN,...x}};
  o('Cook dinner on Friday','a','b',20,['No takeaway','Kitchen clean afterwards','Something with aubergine'],{ticks:[0],prog:'doing',progAt:n,progBy:'a',nudgeTo:'a',nudgeSeen:false});
  o('Pick photos for the album','both','a',90,['50 at most','Both of us agree on the cover']);
- o('Choose a new lamp','b','a',50,['Fits the corner'],{prog:'hold',progAt:n-D,progBy:'b',holdNote:'The shop gets new ones on Monday.'});
+ o('Choose a new lamp','b','a',50,['Fits the corner'],{prog:'hold',progAt:n-D,progBy:'b',holdNote:'The shop gets new ones on Monday.',holdLeft:50*H,due:FAR});
  o('Return the library books','a','b',-3,[]);
  o('Tidy the balcony','b','a',5,['Sweep the floor','Old pots gone'],{status:'done',doneBy:'b',doneAt:n-H,ticks:[0,1],doneNote:'I even wiped the railing.'});
  return{series:{w1:{id:'w1',title:'Evening walk, phones at home',who:'both',by:'b',conds:['At least 20 minutes'],note:'',imgs:[],rem:1,pen:PEN,at:n,tz:TZ,rule:{k:'days',d:[1,3,5],t:'19:00'}}},game:{a:'Sam',b:'Alex'},quests:qs,treats:Object.fromEntries([['a',2,'Breakfast at our café',1],['a',3,'I choose the film tonight',1],['b',2,'A long drive, my playlist on',1],['b',3,'Saturday lie-in with coffee',0]].map(([f,level,text,c])=>['w-'+f+'-'+level,{id:'w-'+f+'-'+level,wish:true,month:month(),for:f,level,text,at:n,...(c?{doneAt:n,claimed:n}:{})}]))};
